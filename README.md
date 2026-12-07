@@ -74,3 +74,9 @@ Collegavraag 1: Caitlin_vraag_1.mp3
 De drie meegeleverde opnamen zijn synthetische Nederlandse voorbeeldstemmen bij de teksten uit het voorbeeldprofiel van Caitlin. Werk opname en tekst samen bij als je de spreektekst verandert.
 
 PeterAI leidt de vergadering. Na een bijdrage of een reactie van Claude krijgt PeterAI weer de actieve beurt. De vier voorgestelde vragen zijn kort en wisselen AI, wandelen, vakantie en natuur af.
+
+## Gezichtsreacties tijdens het luisteren
+
+Elke tien seconden kiest AvatarAI een zichtbare 3D avatar die op dat moment luistert. De reactie duurt ongeveer twee seconden. Er wordt gekozen uit lachen, achterom kijken, omlaag kijken, aandachtig luisteren, ja knikken en nee schudden. Zodra die avatar gaat spreken, vervalt de luisterreactie.
+
+Een GLB model met een ondersteund hoofdgewricht kan het hoofd zelf bewegen. Een model met lachvormen kan ook lachen. Bij een model zonder hoofdgewricht wordt de verandering van kijkrichting weergegeven via de camera. Lokale videoclips blijven buiten deze aansturing. In een verborgen tabblad of bij de systeemvoorkeur voor minder beweging start de app geen nieuwe luisterreactie.

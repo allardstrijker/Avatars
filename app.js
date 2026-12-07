@@ -308,6 +308,31 @@ function playSpeech(expert, message, clip, complete, failed) {
   recordingPlayer.play().catch(fallback);
 }
 
+let previousGesture;
+function animateListener() {
+  if (document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const listening = [];
+  for (const tile of tiles.values()) {
+    if (tile === speakingTile) continue;
+    const portrait = tile.querySelector(".portrait");
+    if (!portrait || portrait.querySelector("video")) continue;
+    const bounds = portrait.getBoundingClientRect();
+    if (bounds.bottom <= 0 || bounds.top >= innerHeight || bounds.right <= 0 || bounds.left >= innerWidth) continue;
+    const viewer = portrait.querySelector("model-viewer");
+    if (viewer?.loaded || portrait.querySelector(".avatar3d:not([hidden])")) listening.push(portrait);
+  }
+  const portrait = pick(listening);
+  if (!portrait) return;
+  const hasModel = portrait.querySelector("model-viewer")?.loaded;
+  const available = avatarGestures.names.filter(name => !hasModel || modelAvatars.supports(portrait, name));
+  const alternatives = available.filter(name => name !== previousGesture);
+  const name = pick(alternatives.length ? alternatives : available);
+  if (!name) return;
+  previousGesture = name;
+  avatarGestures.begin(portrait, name, () => modelAvatars.update(portrait));
+  modelAvatars.update(portrait);
+}
+
 function talk(expert, message, done, audioKey) {
   stopTalking();
   setActive(expert.id);
@@ -326,6 +351,7 @@ function talk(expert, message, done, audioKey) {
   };
   entry.append(replay);
   speakingTile = tile;
+  avatarGestures.clear(tile.querySelector(".portrait"));
   tile.classList.add("speaking");
   tile.querySelector("video")?.play().catch(() => {});
   modelAvatars.update(tile.querySelector(".portrait"));
@@ -655,6 +681,7 @@ async function initialize() {
     renderConsultations();
     byId("profileStatus").textContent = [`${experts.size} profielen geladen.`, ...notices].join(" ");
     reset();
+    setInterval(animateListener, 10000);
   } catch (error) {
     addMessage("AvatarAI", "De gesprekssjablonen konden niet worden geladen. Vernieuw de pagina.");
   }

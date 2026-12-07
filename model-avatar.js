@@ -51,6 +51,12 @@ const modelAvatars = (() => {
     motion.delete(viewer);
   }
 
+  function supports(portrait, name) {
+    const viewer = portrait.querySelector("model-viewer");
+    if (!viewer?.loaded) return false;
+    return name !== "lachen" || viewer.availableAnimations.includes(avatarGestures.clipName(name));
+  }
+
   function update(portrait) {
     const viewer = portrait?.querySelector("model-viewer");
     if (!viewer || !viewer.loaded) return;
@@ -59,16 +65,20 @@ const modelAvatars = (() => {
     const speaking = portrait.parentElement.classList.contains("speaking") && !portrait.querySelector("video");
     const enabled = !reduceMotion.matches;
     const animations = viewer.availableAnimations || [];
+    const gesture = speaking ? undefined : avatarGestures.get(portrait);
+    const gestureClip = gesture && avatarGestures.clipName(gesture.name);
     const desired = speaking
-      ? animations.find(animation => animation === glbSpeech.name) || animations.find(animation => animation !== glbSpeech.idle)
-      : animations.find(animation => animation === glbSpeech.idle);
+      ? animations.find(animation => animation === glbSpeech.name) ||
+        animations.find(animation => animation !== glbSpeech.idle && !animation.startsWith("AvatarAI gebaar "))
+      : animations.find(animation => animation === gestureClip) ||
+        animations.find(animation => animation === glbSpeech.idle);
     view.speaking = speaking;
     if (enabled && desired) {
       if (viewer.animationName !== desired) viewer.animationName = desired;
       viewer.play();
     } else {
       viewer.pause();
-      if ([glbSpeech.name, glbSpeech.idle].includes(viewer.animationName)) viewer.currentTime = 0;
+      if (viewer.animationName?.startsWith("AvatarAI ")) viewer.currentTime = 0;
     }
 
     if (view.frame) return;
@@ -87,7 +97,10 @@ const modelAvatars = (() => {
       if (bounds.bottom <= 0 || bounds.top >= innerHeight || portrait.querySelector("video")) return;
       const yaw = view.speaking ? Math.sin(now / 470) * 5 : Math.sin(now / 1450 + phase) * 3;
       const tilt = view.speaking ? Math.sin(now / 310) * 2 : Math.sin(now / 1030 + phase) * 1.4;
-      orbit(viewer, view, yaw, tilt);
+      const current = view.speaking ? undefined : avatarGestures.get(portrait);
+      const hasJointMotion = current && animations.includes(avatarGestures.clipName(current.name));
+      const pose = current && !hasJointMotion ? avatarGestures.sample(portrait, now) : {yaw: 0, pitch: 0};
+      orbit(viewer, view, yaw + pose.yaw * .62, tilt + pose.pitch * .55);
     }
     view.frame = requestAnimationFrame(move);
   }
@@ -175,5 +188,5 @@ const modelAvatars = (() => {
     };
   }
 
-  return {mount, update};
+  return {mount, update, supports};
 })();

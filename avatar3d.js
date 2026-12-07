@@ -156,13 +156,16 @@ const avatar3D = (() => {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(uniforms.aspect, width / height);
       gl.uniform1f(uniforms.zoom, 4.05);
-      gl.uniform1f(uniforms.yaw, motion ? Math.sin(time / 1550 + style) * (talking ? 0.24 : 0.1) : 0);
-      gl.uniform1f(uniforms.pitch, motion ? Math.sin(time / 760 + style) * (talking ? 0.065 : 0.022) : 0);
+      const pose = talking ? avatarGestures.pose() : avatarGestures.sample(portrait, time);
+      const radians = Math.PI / 180;
+      gl.uniform1f(uniforms.yaw, motion ? Math.sin(time / 1550 + style) * (talking ? 0.24 : 0.1) + pose.yaw * radians : 0);
+      gl.uniform1f(uniforms.pitch, motion ? Math.sin(time / 760 + style) * (talking ? 0.065 : 0.022) + pose.pitch * radians : 0);
       model.forEach(({center, size, color}, index) => {
         gl.uniform3fv(uniforms.center, center);
         const mouth = index === model.length - 1;
-        gl.uniform3fv(uniforms.size, mouth && talking && motion
-          ? [size[0], size[1] + Math.abs(Math.sin(time / 69)) * 0.054, size[2]]
+        const mouthMotion = talking && motion ? Math.abs(Math.sin(time / 69)) * .054 : pose.smile * .038;
+        gl.uniform3fv(uniforms.size, mouth
+          ? [size[0] + pose.smile * .034, size[1] + mouthMotion, size[2]]
           : size);
         gl.uniform3fv(uniforms.color, color);
         gl.drawArrays(gl.TRIANGLES, 0, sphere.length / 3);
