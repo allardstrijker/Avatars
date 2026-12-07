@@ -49,7 +49,7 @@ const avatar3D = (() => {
     return [value >> 16, (value >> 8) & 255, value & 255].map(channel => channel / 255);
   }
 
-  function parts(palette, style) {
+  function parts({palette, gender, hairLength, glasses}) {
     const [, skin, hair, shirt] = palette;
     const pieces = [];
     const add = (x, y, z, width, height, depth, color) =>
@@ -57,32 +57,33 @@ const avatar3D = (() => {
 
     add(0,-0.87,0,0.69,0.42,0.33,shirt);
     add(0,-0.46,0,0.17,0.27,0.17,skin);
-    add(0,0.02,0,0.39,0.51,0.36,skin);
-    add(0,0.28,-0.105,0.407,0.34,0.35,hair);
+    const faceWidth = gender === "vrouw" ? 0.368 : gender === "man" ? 0.393 : 0.38;
+    add(0,0.02,0,faceWidth,0.51,0.36,skin);
+    if (hairLength !== "kaal") add(0,0.32,-0.09,0.402,0.31,0.36,hair);
 
     for (const side of [-1,1]) {
       add(side*0.38,-0.015,0,0.077,0.115,0.096,skin);
       add(side*0.145,0.086,0.328,0.086,0.047,0.033,"#fff4e8");
       add(side*0.143,0.086,0.355,0.033,0.041,0.017,"#292732");
       add(side*0.145,0.171,0.322,0.079,0.018,0.028,hair);
-      if (style === 0) {
+      if (glasses) {
         add(side*0.151,0.085,0.316,0.112,0.078,0.05,"#445263");
         add(side*0.151,0.085,0.361,0.086,0.055,0.014,"#eee1dc");
         add(side*0.143,0.086,0.374,0.031,0.036,0.012,"#292732");
       }
-      if (style === 1) add(side*0.333,0.05,-0.12,0.12,0.39,0.18,hair);
-      if (style === 2) add(side*0.26,0.41,-0.07,0.18,0.22,0.22,hair);
-      if (style === 3) add(side*0.13,0.43,0.13,0.17,0.14,0.18,hair);
+      if (hairLength === "halflang" || hairLength === "lang") {
+        const long = hairLength === "lang";
+        add(side*0.325,long ? -0.13 : 0.035,-0.11,0.126,long ? 0.57 : 0.38,0.19,hair);
+      }
     }
-    if (style === 0) add(0,0.095,0.366,0.056,0.015,0.012,"#445263");
-    if (style === 1) add(-0.11,0.365,0.205,0.27,0.16,0.155,hair);
-    if (style === 2) add(0,0.49,-0.095,0.235,0.19,0.25,hair);
+    if (glasses) add(0,0.095,0.366,0.056,0.015,0.012,"#445263");
+    if (hairLength !== "kaal") add(-0.09,0.405,0.165,0.27,0.16,0.19,hair);
     add(0,-0.02,0.337,0.071,0.101,0.084,skin);
     add(0,-0.219,0.321,0.12,0.021,0.031,"#693c44");
     return pieces;
   }
 
-  function mount(portrait, palette, style) {
+  function mount(portrait, appearance, style) {
     const canvas = document.createElement("canvas");
     canvas.className = "avatar3d";
     canvas.setAttribute("aria-hidden", "true");
@@ -113,7 +114,7 @@ const avatar3D = (() => {
       .map(name => [name, gl.getUniformLocation(program, name)]));
     gl.enable(gl.DEPTH_TEST);
 
-    const model = parts(palette, style);
+    const model = parts(appearance);
     let frame = 0;
     let last = -Infinity;
     portrait.append(canvas);

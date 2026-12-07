@@ -18,7 +18,7 @@ De ingebouwde gezichten worden rechtstreeks in WebGL getekend. Er zijn geen exte
 
 ## Collegiale consultatie
 
-PeterAI is de hoofdexpert. Nora, Samira en David kunnen met een openingswoord deelnemen aan het gesprek en PeterAI een vraag uit hun expertise stellen. Je kunt beide routes uitproberen: typ een eigen vraag of open **Vragen van collega’s aan PeterAI** en kies een collega.
+PeterAI is de hoofdexpert. De collega’s kunnen met een openingswoord deelnemen aan het gesprek en PeterAI een vraag uit hun expertise stellen. Je kunt beide routes uitproberen: typ een eigen vraag of open **Vragen van collega’s aan PeterAI** en kies een collega.
 
 De inhoud komt uit de Markdownbestanden. Per collega kun je een eerbetoon opnemen onder **Opening**, een lijst met vragen onder **Collegavragen**, optioneel bijbehorende antwoorden in dezelfde volgorde onder **Adviezen PeterAI** en een lijst met reacties onder **Bedankjes**. Gebruik per vraag, antwoord en reactie één regel met een opsommingsteken of volgnummer. Bestaande profielen met één vraag en antwoord onder **Collegavraag** en **Advies PeterAI** werken ook. Elk profiel heeft een uniek `id` nodig. De opening wordt één keer per gesprek getoond. Gebruik voor PeterAI zelf `templates/peterai.md` met `id: peterai`. De voorbeeldteksten kunnen worden aangevuld met concrete, geverifieerde projecten van Peter.
 
@@ -35,3 +35,11 @@ De GLB weergave gebruikt de browsercomponent model viewer, die alleen wordt opge
 Via **Vraag een willekeurige collega** kiest PeterAI iemand die deze ronde nog niet aan bod kwam. Als de gewenste collega al heeft gesproken en er nog anderen wachten, krijgt een andere collega de beurt. Een vervolgvraag binnen dezelfde bijdrage blijft bij dezelfde expert. Na iedere bijdrage bedankt PeterAI de collega met een willekeurige regel uit diens profiel. Bij een ontbrekend bedanklijstje gebruikt PeterAI een standaardbedankje. Met **Nieuw gesprek** begint ook de beurtverdeling opnieuw.
 
 Voor een lokale test met gewijzigde profielbestanden kun je de index vernieuwen met `python3 scripts/index_profiles.py`.
+
+## Uiterlijk per profiel
+
+De waarden in de meegeleverde profielen zijn bewerkbare voorbeeldinstellingen voor een avatar. De bijbehorende gespreksonderwerpen en teksten zijn eveneens voorbeelden. Geef in de metadatakop `geslacht: man` of `geslacht: vrouw`, kleuren als zescijferige hexwaarden bij `haarkleur` en `huidskleur`, `haarlengte: kort`, `halflang`, `lang` of `kaal` en `bril: ja` of `nee`. Met `volgorde` bepaal je optioneel de plaats op het scherm. Een eigen GLB model heeft voorrang en toont zijn eigen uiterlijk.
+
+AvatarAI probeert voor Allard standaard `models/allard.glb` en daarna `models/allard.gbd`. De tweede naam is bedoeld voor een bestand dat intern een geldig GLB model bevat. Een expliciete waarde bij `model` krijgt voorrang.
+
+Verwijder bij een update de oude voorbeeldprofielen Nora, Samira en David uit de repository als ze niet in de teamlijst thuishoren. Behoud je eigen modellen en voeg aangepaste profielinhoud samen met de nieuwe metadata. Bij publicatie leest GitHub Actions alle beschikbare profielbestanden opnieuw in.

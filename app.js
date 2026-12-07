@@ -76,6 +76,19 @@ function chooseExpert(question) {
   return best;
 }
 
+function appearanceFor(expert, index) {
+  const palette = [...colors[index % colors.length]];
+  const color = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value || "") ? value : fallback;
+  palette[1] = color(expert.huidskleur, palette[1]);
+  palette[2] = color(expert.haarkleur, palette[2]);
+  return {
+    palette,
+    gender: expert.geslacht?.toLowerCase(),
+    hairLength: expert.haarlengte?.toLowerCase() || "kort",
+    glasses: expert.bril?.toLowerCase() === "ja"
+  };
+}
+
 function renderTiles() {
   stopTalking();
   exchangeInProgress = false;
@@ -83,7 +96,7 @@ function renderTiles() {
   byId("stage").replaceChildren();
   byId("mediaControls").replaceChildren();
   tiles.clear();
-  const ordered = [...experts.values()].sort((a, b) => Number(b.id === hostId) - Number(a.id === hostId));
+  const ordered = [...experts.values()].sort((a, b) => Number(b.id === hostId) - Number(a.id === hostId) || (Number(a.volgorde) || 999) - (Number(b.volgorde) || 999));
   ordered.forEach((expert, index) => {
     const tile = create("button");
     tile.type = "button";
@@ -93,8 +106,12 @@ function renderTiles() {
     const portrait = create("span");
     portrait.className = "portrait";
     portrait.setAttribute("aria-hidden", "true");
+    const appearance = appearanceFor(expert, index);
+    portrait.dataset.hairLength = appearance.hairLength;
+    portrait.dataset.gender = appearance.gender || "";
+    portrait.classList.toggle("glasses", appearance.glasses);
     ["--tone", "--skin", "--hair", "--shirt"].forEach((name, i) => {
-      portrait.style.setProperty(name, colors[index % colors.length][i]);
+      portrait.style.setProperty(name, appearance.palette[i]);
     });
     const person = create("span");
     person.className = "person";
@@ -128,7 +145,7 @@ function renderTiles() {
     tile.append(portrait, meta);
     tiles.set(expert.id, tile);
     byId("stage").append(tile);
-    let cleanup = avatar3D.mount(portrait, colors[index % colors.length], index % colors.length);
+    let cleanup = avatar3D.mount(portrait, appearance, index);
     const removeModel = modelAvatars.mount(portrait, expert, () => {
       cleanup?.();
       cleanup = null;
@@ -439,7 +456,7 @@ byId("import").onchange = async event => {
 };
 
 async function initialize() {
-  for (const prompt of ["Welke AI ontwikkelingen zijn relevant?", "Welke toetsvorm past hierbij?", "Samira, hoe kan ik AI inzetten?", "Hoe ontwerp ik leeractiviteiten?"]) {
+  for (const prompt of ["Welke AI ontwikkelingen zijn relevant?", "Welke toetsvorm past hierbij?", "Hoe kan ik AI inzetten?", "Hoe ontwerp ik leeractiviteiten?"]) {
     const button = create("button", prompt);
     button.onclick = () => ask(prompt);
     byId("suggestions").append(button);

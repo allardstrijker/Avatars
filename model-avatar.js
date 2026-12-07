@@ -5,10 +5,11 @@ const modelAvatars = (() => {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let rendererReady;
 
-  function modelPath(expert) {
+  function modelPaths(expert) {
     const file = expert.model || `${expert.id}.glb`;
-    if (!/^[^/\\]+\.glb$/i.test(file)) return null;
-    return new URL(`models/${encodeURIComponent(file)}`, document.baseURI);
+    const files = expert.id === "allard" && !expert.model ? [file, "allard.gbd"] : [file];
+    return files.filter(name => /^[^/\\]+\.(glb|gbd)$/i.test(name))
+      .map(name => new URL(`models/${encodeURIComponent(name)}`, document.baseURI));
   }
 
   function update(portrait) {
@@ -20,16 +21,23 @@ const modelAvatars = (() => {
   }
 
   function mount(portrait, expert, onModelReady) {
-    const url = modelPath(expert);
-    if (!url) return;
+    const paths = modelPaths(expert);
+    if (!paths.length) return;
     const controller = new AbortController();
     const {signal} = controller;
     let viewer;
 
     async function load() {
       try {
-        const response = await fetch(url, {method: "HEAD", signal});
-        if (!response.ok || signal.aborted) return;
+        let url;
+        for (const candidate of paths) {
+          const response = await fetch(candidate, {method: "HEAD", signal});
+          if (response.ok) {
+            url = candidate;
+            break;
+          }
+        }
+        if (!url || signal.aborted) return;
         rendererReady ??= import(renderer).catch(error => {
           rendererReady = undefined;
           throw error;
