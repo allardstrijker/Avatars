@@ -1,15 +1,14 @@
 # AvatarAI op GitHub Pages
 
-1. Maak een GitHub repository en upload de uitgepakte inhoud naar de hoofdmap van de branch `main`. Houd de map `templates` intact. Zorg dat `index.html` direct in de hoofdmap staat.
-2. Open **Settings**, daarna **Pages**. Kies bij **Source** voor **Deploy from a branch**.
-3. Kies **main** en **/(root)** en klik op **Save**.
-4. Open de URL die GitHub in **Settings**, **Pages** toont zodra de publicatie klaar is.
+1. Plaats de uitgepakte bestanden in de hoofdmap van je repository. Neem ook de verborgen map `.github` mee. Laat je eigen bestanden in `models` en bestaande profielen in `templates` staan.
+2. Kies eenmalig **Settings**, **Pages**, **Source**, **GitHub Actions**. Open daarna **Actions** en start **AvatarAI publiceren** op de standaardbranch als er nog geen publicatie loopt.
+3. Bij een volgende wijziging op de standaardbranch inventariseert de workflow alle Markdownprofielen in `templates` opnieuw en publiceert de bijgewerkte site. Er hoeft geen lijst met namen in de JavaScriptcode te worden bijgehouden.
 
 De toepassing draait in de browser. Open voor een lokale test de map via een lokale webserver, bijvoorbeeld met `python -m http.server 8000`, en ga naar `http://localhost:8000/`.
 
 ## Sjablonen en afbeeldingen
 
-Pas een van de vier Markdownbestanden in `templates` aan om standaardinhoud voor iedereen te wijzigen. Gebruik in de sectie **Materiaal** een relatief pad vanaf `index.html`. Voor een afbeelding in de hoofdmap gebruik je bijvoorbeeld `![Beschrijving](./alignment.png)`. Je kunt aanvullende experts toevoegen via **Instellingen** voor de huidige sessie.
+Pas een van de vier Markdownbestanden in `templates` aan om standaardinhoud voor iedereen te wijzigen. Gebruik in de sectie **Materiaal** een relatief pad vanaf `index.html`. Voor een afbeelding in de hoofdmap gebruik je bijvoorbeeld `![Beschrijving](./alignment.png)`. Nieuwe profielen in `templates` komen bij de volgende publicatie automatisch beschikbaar. Import via **Instellingen** geldt voor de huidige sessie.
 
 Bij openbare publicatie zijn de meegeleverde bestanden direct toegankelijk. Gebruik daarom voor openbaar lesmateriaal alleen teksten en afbeeldingen die je openbaar mag delen.
 
@@ -21,7 +20,7 @@ De ingebouwde gezichten worden rechtstreeks in WebGL getekend. Er zijn geen exte
 
 PeterAI is de hoofdexpert. Nora, Samira en David kunnen met een openingswoord deelnemen aan het gesprek en PeterAI een vraag uit hun expertise stellen. Je kunt beide routes uitproberen: typ een eigen vraag of open **Vragen van collega’s aan PeterAI** en kies een collega.
 
-De inhoud komt uit de Markdownbestanden. Per collega kun je een eerbetoon opnemen onder **Opening**, een vraag onder **Collegavraag** en een antwoord van PeterAI onder **Advies PeterAI**. De opening wordt één keer per gesprek getoond. Gebruik voor PeterAI zelf `templates/peterai.md` met `id: peterai`. De voorbeeldteksten kunnen worden aangevuld met concrete, geverifieerde projecten van Peter.
+De inhoud komt uit de Markdownbestanden. Per collega kun je een eerbetoon opnemen onder **Opening**, een lijst met vragen onder **Collegavragen**, optioneel bijbehorende antwoorden in dezelfde volgorde onder **Adviezen PeterAI** en een lijst met reacties onder **Bedankjes**. Gebruik per vraag, antwoord en reactie één regel met een opsommingsteken of volgnummer. Bestaande profielen met één vraag en antwoord onder **Collegavraag** en **Advies PeterAI** werken ook. Elk profiel heeft een uniek `id` nodig. De opening wordt één keer per gesprek getoond. Gebruik voor PeterAI zelf `templates/peterai.md` met `id: peterai`. De voorbeeldteksten kunnen worden aangevuld met concrete, geverifieerde projecten van Peter.
 
 Met **Presentatieweergave** staan de avatars in een compacte balk boven het grotere presentatiescherm. Met **Gespreksweergave** keer je terug.
 
@@ -30,3 +29,9 @@ Met **Presentatieweergave** staan de avatars in een compacte balk boven het grot
 Voeg je bestanden toe aan de map [models](models/README.md) naast `index.html`. Bij een overeenkomst met de expert gebruikt AvatarAI je model. Tijdens het spreken speelt de eerste animatie uit het GLB bestand af, als die aanwezig is. Zonder animatie blijft het model stil. Als er geen model beschikbaar is of het laden mislukt, verschijnt het ingebouwde portret. Een video die je bij Instellingen kiest blijft voorrang krijgen.
 
 De GLB weergave gebruikt de browsercomponent model viewer, die alleen wordt opgehaald als er een modelbestand gevonden wordt.
+
+## Beurtverdeling
+
+Via **Vraag een willekeurige collega** kiest PeterAI iemand die deze ronde nog niet aan bod kwam. Als de gewenste collega al heeft gesproken en er nog anderen wachten, krijgt een andere collega de beurt. Een vervolgvraag binnen dezelfde bijdrage blijft bij dezelfde expert. Na iedere bijdrage bedankt PeterAI de collega met een willekeurige regel uit diens profiel. Bij een ontbrekend bedanklijstje gebruikt PeterAI een standaardbedankje. Met **Nieuw gesprek** begint ook de beurtverdeling opnieuw.
+
+Voor een lokale test met gewijzigde profielbestanden kun je de index vernieuwen met `python3 scripts/index_profiles.py`.

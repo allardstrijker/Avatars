@@ -13,6 +13,8 @@ const colors = [
 ];
 const hostId = "peterai";
 const introduced = new Set();
+const participated = new Set();
+let exchangeInProgress = false;
 let active = hostId;
 let pending = null;
 let speech = false;
@@ -76,11 +78,13 @@ function chooseExpert(question) {
 
 function renderTiles() {
   stopTalking();
+  exchangeInProgress = false;
   for (const cleanup of avatarCleanups.splice(0)) cleanup();
   byId("stage").replaceChildren();
   byId("mediaControls").replaceChildren();
   tiles.clear();
-  [...experts.values()].forEach((expert, index) => {
+  const ordered = [...experts.values()].sort((a, b) => Number(b.id === hostId) - Number(a.id === hostId));
+  ordered.forEach((expert, index) => {
     const tile = create("button");
     tile.type = "button";
     tile.className = "tile";
@@ -263,32 +267,84 @@ function introduce(expert, next) {
   talk(expert, opening, next);
 }
 
-function consult(expert) {
-  const host = experts.get(hostId);
+function pick(values) {
+  return values[Math.floor(Math.random() * values.length)];
+}
+
+function listItems(section = "") {
+  return section.split(/\r?\n/).map(line => line.match(/^\s*(?:[-*]|\d+\.)\s+(.+)$/)?.[1]).filter(Boolean);
+}
+
+function colleagueQuestions(expert) {
+  const section = expert.sections.Collegavragen || expert.sections.Collegavraag;
+  const questions = listItems(section);
+  return questions.length ? questions : section ? [section] : [];
+}
+
+function colleaguesInTurn() {
+  const colleagues = [...experts.values()].filter(expert => expert.id !== hostId);
+  const unused = colleagues.filter(expert => !participated.has(expert.id));
+  if (unused.length) return unused;
+  participated.clear();
+  return colleagues;
+}
+
+function finishContribution(expert, answer = "") {
+  const thanks = pick(listItems(expert.sections.Bedankjes)) || `Dank je wel voor je bijdrage, ${expert.name}.`;
+  talk(experts.get(hostId), [answer, thanks].filter(Boolean).join(" "), () => {
+    exchangeInProgress = false;
+  });
+}
+
+function invite(expert, respond) {
+  exchangeInProgress = true;
+  talk(experts.get(hostId), `Ik nodig ${expert.name} uit om mee te denken.`, () => {
+    introduce(expert, () => {
+      participated.add(expert.id);
+      respond();
+    });
+  });
+}
+
+function consult(preferred) {
+  if (exchangeInProgress) return;
+  const eligible = colleaguesInTurn();
+  const canAsk = eligible.filter(expert => colleagueQuestions(expert).length);
+  const expert = canAsk.find(expert => expert.id === preferred?.id) || pick(canAsk) || pick(eligible);
+  if (!expert) return;
+  const questions = colleagueQuestions(expert);
+  const question = pick(questions);
+  const answers = listItems(expert.sections["Adviezen PeterAI"]);
+  const answer = answers[questions.indexOf(question)] || expert.sections["Advies PeterAI"] ||
+    experts.get(hostId).sections.Antwoord;
   turn++;
   pending = null;
-  introduce(expert, () => talk(expert, expert.sections.Collegavraag, () => {
+  invite(expert, () => {
     showMaterial(expert);
-    talk(host, expert.sections["Advies PeterAI"]);
-  }));
+    if (question) {
+      talk(expert, question, () => finishContribution(expert, answer));
+    } else {
+      talk(expert, expert.sections.Antwoord, () => finishContribution(expert));
+    }
+  });
 }
 
 function renderConsultations() {
   const container = byId("colleagueQuestions");
   container.replaceChildren();
   for (const expert of experts.values()) {
-    if (expert.id === hostId || !expert.sections.Collegavraag || !expert.sections["Advies PeterAI"]) continue;
+    if (expert.id === hostId || !colleagueQuestions(expert).length) continue;
     const button = create("button", expert.name);
     button.type = "button";
-    button.title = expert.sections.Collegavraag;
     button.onclick = () => consult(expert);
     container.append(button);
   }
+  byId("randomColleague").disabled = experts.size < 2;
   byId("consultations").hidden = !container.hasChildNodes();
 }
 
 function ask(question, requested) {
-  if (!question.trim() || !experts.has(hostId)) return;
+  if (!question.trim() || !experts.has(hostId) || exchangeInProgress) return;
   turn++;
   addMessage("Jij", question, true);
   const host = experts.get(hostId);
@@ -299,16 +355,22 @@ function ask(question, requested) {
     return;
   }
   const followup = pending?.id === expert.id && !requested;
-  const respond = () => introduce(expert, () => {
-    const sections = expert.sections;
+  const sections = expert.sections;
+  if (expert.id !== hostId && !followup && !colleaguesInTurn().includes(expert)) {
+    consult();
+    return;
+  }
+  const respond = () => {
     showMaterial(expert);
     pending = followup ? null : expert;
-    talk(expert, followup ? sections.Verdieping : `${sections.Antwoord} ${sections.Vraag}`);
-  });
-  if (expert.id !== hostId && expert.id !== active) {
-    setActive(hostId);
-    talk(host, `Ik nodig ${expert.name} uit om mee te denken.`, respond);
-  } else respond();
+    const message = followup ? sections.Verdieping : `${sections.Antwoord} ${sections.Vraag}`;
+    talk(expert, message, expert.id === hostId ? undefined : () => finishContribution(expert));
+  };
+  if (expert.id === hostId) respond();
+  else if (followup) {
+    exchangeInProgress = true;
+    respond();
+  } else invite(expert, respond);
 }
 
 function clearMaterial() {
@@ -321,6 +383,8 @@ function reset() {
   stopTalking();
   pending = null;
   introduced.clear();
+  participated.clear();
+  exchangeInProgress = false;
   setActive(hostId);
   byId("messages").replaceChildren();
   byId("question").value = "";
@@ -333,6 +397,7 @@ byId("layout").onclick = event => {
   event.currentTarget.setAttribute("aria-pressed", String(presentation));
   event.currentTarget.textContent = presentation ? "Gespreksweergave" : "Presentatieweergave";
 };
+byId("randomColleague").onclick = () => consult();
 byId("settings").onclick = () => byId("dialog").showModal();
 byId("clear").onclick = clearMaterial;
 byId("reset").onclick = () => { if (experts.has(hostId)) reset(); };
@@ -345,6 +410,7 @@ byId("speech").onclick = event => {
 };
 byId("ask").onsubmit = event => {
   event.preventDefault();
+  if (exchangeInProgress) return;
   const field = byId("question");
   if (field.value.trim()) ask(field.value.trim());
   field.value = "";
@@ -379,12 +445,23 @@ async function initialize() {
     byId("suggestions").append(button);
   }
   try {
-    const defaults = await Promise.all([hostId, "nora", "samira", "david"].map(async id => {
-      const response = await fetch(`templates/${id}.md`);
-      if (!response.ok) throw new Error("Sjablonen ophalen mislukt.");
+    const index = await fetch("templates/index.json", {cache: "no-cache"});
+    if (!index.ok) throw new Error("Profielenindex ophalen mislukt.");
+    const files = await index.json();
+    const results = await Promise.allSettled(files.map(async file => {
+      const path = file.split("/").map(encodeURIComponent).join("/");
+      const response = await fetch(`templates/${path}`, {cache: "no-cache"});
+      if (!response.ok) throw new Error(`Profiel ophalen mislukt: ${file}`);
       return readTemplate(await response.text());
     }));
-    for (const expert of defaults) experts.set(expert.id, expert);
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled" && !experts.has(result.value.id)) {
+        experts.set(result.value.id, result.value);
+      } else {
+        console.warn(`Profiel overgeslagen: ${files[index]}`, result.reason);
+      }
+    });
+    if (!experts.has(hostId)) throw new Error("Het profiel van PeterAI ontbreekt.");
     renderTiles();
     renderConsultations();
     reset();

@@ -22,8 +22,14 @@ Wil je toegepast redeneren of daadwerkelijk handelen beoordelen?
 ## Opening
 Peter, ik heb onze samenwerking altijd gewaardeerd. In gesprekken over AI en toetsing hielp je ons steeds terug te gaan naar de vraag welk bewijs we van deelnemers nodig hebben. Mooi dat we die manier van denken na jouw pensioen kunnen blijven gebruiken.
 
-## Collegavraag
-PeterAI, hoe beproeven we een nieuwe AI toepassing bij een toets zonder dat we het zicht op de eigen prestatie van de deelnemer verliezen?
+## Collegavragen
+1. PeterAI, hoe beproeven we een nieuwe AI toepassing bij een toets zonder dat we het zicht op de eigen prestatie van de deelnemer verliezen?
+2. Welk bewijs laat zien dat een deelnemer een AI antwoord zelf kan beoordelen?
 
-## Advies PeterAI
-Kies één toetscriterium en vergelijk twee uitwerkingen van dezelfde casus, één met en één zonder ondersteuning van AI. Laat beide deelnemers hun keuzes mondeling toelichten. Kijk vervolgens welk bewijs je nog nodig hebt om het criterium zelfstandig te kunnen beoordelen.
+## Adviezen PeterAI
+1. Kies één toetscriterium en vergelijk twee uitwerkingen van dezelfde casus, één met en één zonder ondersteuning van AI. Laat beide deelnemers hun keuzes mondeling toelichten. Kijk vervolgens welk bewijs je nog nodig hebt om het criterium zelfstandig te kunnen beoordelen.
+2. Laat de deelnemer één bewering uit het antwoord controleren, de bron aanwijzen en onderbouwen welke wijziging nodig is.
+
+## Bedankjes
+1. Dank je wel, Nora. Je vraag helpt ons scherp te houden welk bewijs we zoeken.
+2. Dank voor je bijdrage, Nora. Je brengt ons terug bij de prestatie van de deelnemer.
