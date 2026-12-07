@@ -1,6 +1,6 @@
 ---
-id: samira
-name: Samira
+id: caitlin
+name: Caitlin
 role: Expert digitale geletterdheid en AI
 keywords: ai, genai, generatieve, prompting, prompt, copilot, gemini, privacy, digitaal
 ---
