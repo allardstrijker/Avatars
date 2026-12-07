@@ -1,29 +1,35 @@
 ---
 id: caitlin
 name: Caitlin
-role: Expert digitale geletterdheid en AI
-keywords: ai, genai, generatieve, prompting, prompt, copilot, gemini, privacy, digitaal
+role: Expert leeractiviteiten
+keywords: oefenen, leeractiviteit, leeractiviteiten, werkvorm, werkvormen, didactiek, feedback, formatief
 ---
 ## Antwoord
-Bepaal welk denkwerk de deelnemer zelf moet laten zien en waar AI mag ondersteunen. Laat de deelnemer onderbouwen welke suggesties zijn overgenomen, gewijzigd of verworpen.
+Laat deelnemers eerst een voorbeeldprestatie analyseren. Laat ze vervolgens zelf een vergelijkbare taak uitvoeren en hun aanpak bijstellen met gerichte feedback.
 
 ## Verdieping
-Geef deelnemers een voorbeeld van een AI antwoord met een plausibele fout. Laat hen die fout opsporen met een vakbron en uitleggen hoe zij het antwoord hebben aangepast.
+Verklein de ondersteuning in drie stappen. Gebruik eerst een uitgewerkt voorbeeld, daarna een gedeeltelijk ingevulde opdracht en vervolgens een nieuwe taak die de deelnemer zelfstandig uitvoert.
 
 ## Vraag
-Bij welke stap in de opdracht wil je AI toestaan?
+Welke stap vinden deelnemers op dit moment het lastigst?
 
 ## Materiaal
-### AI gebruik zichtbaar maken
-1. Beschrijf waar AI is ingezet.
-2. Controleer de uitkomst aan de hand van een vakbron.
-3. Verantwoord de uiteindelijke keuze.
+### Oefenen met feedback
+1. Analyseer samen een voorbeeld.
+2. Oefen met een vergelijkbare taak.
+3. Pas de feedback toe in een nieuwe taak.
 
 ## Opening
-Peter, dank voor de ruimte die je in onze samenwerking maakte voor nieuwsgierigheid en kritische vragen. Je hielp ons AI praktisch te verkennen en tegelijk te blijven kijken naar wat de uitkomsten waard zijn. Dat neem ik mee in mijn werk.
+Peter, ik vond het sterk hoe je in onze samenwerking ideeën over AI steeds terugbracht naar wat deelnemers in een les werkelijk doen. Je maakte abstracte discussies concreet met een voorbeeld of een vraag die we meteen konden uitproberen.
 
-## Collegavraag
-PeterAI, hoe kunnen docenten deelnemers leren om een overtuigend antwoord van generatieve AI kritisch te controleren?
+## Collegavragen
+1. PeterAI, hoe ontwerp ik een oefening waarin deelnemers met AI experimenteren en hun eigen aanpak zichtbaar houden?
+2. Hoe geef ik feedback op het leerproces wanneer deelnemers AI gebruiken?
 
-## Advies PeterAI
-Geef deelnemers een overtuigend AI antwoord met één controleerbare fout. Laat ze de belangrijkste beweringen aanwijzen, een vakbron raadplegen en opschrijven wat ze aanpassen en waarom. Laat hen die werkwijze daarna zelfstandig toepassen op een nieuw antwoord.
+## Adviezen PeterAI
+1. Laat deelnemers eerst zelf een aanpak schetsen. Daarna vragen ze AI om één alternatief. Laat hen de twee aanpakken vergelijken aan de hand van het leerdoel en hun uiteindelijke keuze toelichten. Gebruik die toelichting als basis voor feedback.
+2. Vraag deelnemers om eerst hun eigen aanpak te bewaren. Bespreek daarna welke AI suggestie ze hebben overgenomen, welke ze hebben afgewezen en waarom.
+
+## Bedankjes
+1. Dank je wel, David. Je verbindt deze vraag direct met de lespraktijk.
+2. Dank voor je bijdrage, David. Je maakt zichtbaar wat een deelnemer tijdens het oefenen leert.

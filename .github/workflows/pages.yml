@@ -1,0 +1,33 @@
+name: AvatarAI publiceren
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: avatarai-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Profielen inventariseren
+        run: python3 scripts/index_profiles.py
+      - name: Sitebestanden klaarzetten
+        run: |
+          mkdir _site
+          git ls-files -z | rsync -r --from0 --files-from=- --exclude='.github/' --exclude='scripts/' ./ _site/
+          cp templates/index.json _site/templates/index.json
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment
