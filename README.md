@@ -24,3 +24,9 @@ PeterAI is de hoofdexpert. Nora, Samira en David kunnen met een openingswoord de
 De inhoud komt uit de Markdownbestanden. Per collega kun je een eerbetoon opnemen onder **Opening**, een vraag onder **Collegavraag** en een antwoord van PeterAI onder **Advies PeterAI**. De opening wordt één keer per gesprek getoond. Gebruik voor PeterAI zelf `templates/peterai.md` met `id: peterai`. De voorbeeldteksten kunnen worden aangevuld met concrete, geverifieerde projecten van Peter.
 
 Met **Presentatieweergave** staan de avatars in een compacte balk boven het grotere presentatiescherm. Met **Gespreksweergave** keer je terug.
+
+## Eigen GLB modellen
+
+Voeg je bestanden toe aan de map [models](models/README.md) naast `index.html`. Bij een overeenkomst met de expert gebruikt AvatarAI je model. Tijdens het spreken speelt de eerste animatie uit het GLB bestand af, als die aanwezig is. Zonder animatie blijft het model stil. Als er geen model beschikbaar is of het laden mislukt, verschijnt het ingebouwde portret. Een video die je bij Instellingen kiest blijft voorrang krijgen.
+
+De GLB weergave gebruikt de browsercomponent model viewer, die alleen wordt opgehaald als er een modelbestand gevonden wordt.

@@ -1,164 +1,68 @@
 "use strict";
 
-const avatar3D = (() => {
-  const shape = [];
-  function point(lat, lon) {
-    const phi = lat * Math.PI / 14;
-    const theta = lon * Math.PI / 12;
-    return [Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta)];
-  }
-  for (let lat = 0; lat < 14; lat++) {
-    for (let lon = 0; lon < 24; lon++) {
-      const a = point(lat, lon), b = point(lat + 1, lon);
-      const c = point(lat + 1, lon + 1), d = point(lat, lon + 1);
-      shape.push(...a, ...b, ...c, ...a, ...c, ...d);
-    }
-  }
-  const sphere = new Float32Array(shape);
+const modelAvatars = (() => {
+  const renderer = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js";
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const vertex = `
-    attribute vec3 position;
-    uniform vec3 center, size;
-    uniform float yaw, pitch, aspect, zoom;
-    varying vec3 normal;
-    vec3 rotate(vec3 v) {
-      float c = cos(yaw), s = sin(yaw);
-      v = vec3(c*v.x+s*v.z, v.y, c*v.z-s*v.x);
-      float p = cos(pitch), q = sin(pitch);
-      return vec3(v.x, p*v.y-q*v.z, q*v.y+p*v.z);
-    }
-    void main() {
-      vec3 p = rotate(position * size + center);
-      float perspective = 4.0 - p.z;
-      gl_Position = vec4(p.x * zoom / aspect, (p.y + 0.13) * zoom, -p.z * 1.5, perspective);
-      normal = rotate(position / size);
-    }`;
-  const fragment = `
-    precision mediump float;
-    uniform vec3 color;
-    varying vec3 normal;
-    void main() {
-      vec3 n = normalize(normal);
-      float light = max(0.0, dot(n, normalize(vec3(-0.45,0.65,0.7))));
-      float rim = pow(1.0 - max(0.0,n.z), 3.0);
-      gl_FragColor = vec4(color*(0.62+0.38*light)+vec3(0.11,0.14,0.18)*rim,1.0);
-    }`;
+  let rendererReady;
 
-  function rgb(hex) {
-    const value = Number.parseInt(hex.slice(1), 16);
-    return [value >> 16, (value >> 8) & 255, value & 255].map(channel => channel / 255);
+  function modelPath(expert) {
+    const file = expert.model || `${expert.id}.glb`;
+    if (!/^[^/\\]+\.glb$/i.test(file)) return null;
+    return new URL(`models/${encodeURIComponent(file)}`, document.baseURI);
   }
 
-  function parts(palette, style) {
-    const [, skin, hair, shirt] = palette;
-    const pieces = [];
-    const add = (x, y, z, width, height, depth, color) =>
-      pieces.push({center: [x,y,z], size: [width,height,depth], color: rgb(color)});
-
-    add(0,-0.87,0,0.69,0.42,0.33,shirt);
-    add(0,-0.46,0,0.17,0.27,0.17,skin);
-    add(0,0.02,0,0.39,0.51,0.36,skin);
-    add(0,0.28,-0.105,0.407,0.34,0.35,hair);
-
-    for (const side of [-1,1]) {
-      add(side*0.38,-0.015,0,0.077,0.115,0.096,skin);
-      add(side*0.145,0.086,0.328,0.086,0.047,0.033,"#fff4e8");
-      add(side*0.143,0.086,0.355,0.033,0.041,0.017,"#292732");
-      add(side*0.145,0.171,0.322,0.079,0.018,0.028,hair);
-      if (style === 0) {
-        add(side*0.151,0.085,0.316,0.112,0.078,0.05,"#445263");
-        add(side*0.151,0.085,0.361,0.086,0.055,0.014,"#eee1dc");
-        add(side*0.143,0.086,0.374,0.031,0.036,0.012,"#292732");
-      }
-      if (style === 1) add(side*0.333,0.05,-0.12,0.12,0.39,0.18,hair);
-      if (style === 2) add(side*0.26,0.41,-0.07,0.18,0.22,0.22,hair);
-      if (style === 3) add(side*0.13,0.43,0.13,0.17,0.14,0.18,hair);
-    }
-    if (style === 0) add(0,0.095,0.366,0.056,0.015,0.012,"#445263");
-    if (style === 1) add(-0.11,0.365,0.205,0.27,0.16,0.155,hair);
-    if (style === 2) add(0,0.49,-0.095,0.235,0.19,0.25,hair);
-    add(0,-0.02,0.337,0.071,0.101,0.084,skin);
-    add(0,-0.219,0.321,0.12,0.021,0.031,"#693c44");
-    return pieces;
+  function update(portrait) {
+    const viewer = portrait?.querySelector("model-viewer");
+    if (!viewer || viewer.hidden || !viewer.availableAnimations?.length) return;
+    if (portrait.parentElement.classList.contains("speaking") &&
+        !portrait.querySelector("video") && !reduceMotion.matches) viewer.play();
+    else viewer.pause();
   }
 
-  function mount(portrait, palette, style) {
-    const canvas = document.createElement("canvas");
-    canvas.className = "avatar3d";
-    canvas.setAttribute("aria-hidden", "true");
-    const gl = canvas.getContext("webgl", {alpha:true, antialias:true});
-    if (!gl) return null;
-    const program = gl.createProgram();
+  function mount(portrait, expert, onModelReady) {
+    const url = modelPath(expert);
+    if (!url) return;
+    const controller = new AbortController();
+    const {signal} = controller;
+    let viewer;
 
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-      gl.deleteShader(shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      gl.deleteProgram(program);
-      return null;
-    }
-    gl.useProgram(program);
-    const mesh = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, mesh);
-    gl.bufferData(gl.ARRAY_BUFFER, sphere, gl.STATIC_DRAW);
-    const position = gl.getAttribLocation(program, "position");
-    gl.enableVertexAttribArray(position);
-    gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 0, 0);
-    const uniforms = Object.fromEntries(["center","size","yaw","pitch","aspect","zoom","color"]
-      .map(name => [name, gl.getUniformLocation(program, name)]));
-    gl.enable(gl.DEPTH_TEST);
-
-    const model = parts(palette, style);
-    let frame = 0;
-    let last = -Infinity;
-    portrait.append(canvas);
-
-    function draw(time) {
-      frame = requestAnimationFrame(draw);
-      const tile = portrait.parentElement;
-      const talking = tile.classList.contains("speaking") && !portrait.querySelector("video");
-      const motion = !reduceMotion.matches;
-      const width = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2));
-      const height = Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 2));
-      if (!width || !height || time - last < (talking ? 33 : 83)) return;
-      last = time;
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-        gl.viewport(0, 0, width, height);
+    async function load() {
+      try {
+        const response = await fetch(url, {method: "HEAD", signal});
+        if (!response.ok || signal.aborted) return;
+        rendererReady ??= import(renderer).catch(error => {
+          rendererReady = undefined;
+          throw error;
+        });
+        await rendererReady;
+        if (signal.aborted) return;
+        viewer = document.createElement("model-viewer");
+        viewer.className = "glb-avatar";
+        // Keep the built-in portrait visible while the model loads. A viewer
+        // inside display:none would have no viewport to load into.
+        viewer.hidden = true;
+        viewer.setAttribute("loading", "eager");
+        viewer.setAttribute("interaction-prompt", "none");
+        viewer.setAttribute("disable-tap", "");
+        viewer.addEventListener("load", () => {
+          viewer.hidden = false;
+          onModelReady();
+          update(portrait);
+        }, {once: true, signal});
+        viewer.addEventListener("error", () => viewer.remove(), {once: true, signal});
+        viewer.setAttribute("src", url.href);
+        portrait.append(viewer);
+      } catch {
+        // Missing files, unavailable rendering, or aborted loads leave the built-in portrait visible.
       }
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform1f(uniforms.aspect, width / height);
-      gl.uniform1f(uniforms.zoom, 4.05);
-      gl.uniform1f(uniforms.yaw, motion ? Math.sin(time / 1550 + style) * (talking ? 0.24 : 0.1) : 0);
-      gl.uniform1f(uniforms.pitch, motion ? Math.sin(time / 760 + style) * (talking ? 0.065 : 0.022) : 0);
-      model.forEach(({center, size, color}, index) => {
-        gl.uniform3fv(uniforms.center, center);
-        const mouth = index === model.length - 1;
-        gl.uniform3fv(uniforms.size, mouth && talking && motion
-          ? [size[0], size[1] + Math.abs(Math.sin(time / 69)) * 0.054, size[2]]
-          : size);
-        gl.uniform3fv(uniforms.color, color);
-        gl.drawArrays(gl.TRIANGLES, 0, sphere.length / 3);
-      });
     }
-    canvas.addEventListener("webglcontextlost", () => {
-      cancelAnimationFrame(frame);
-      canvas.hidden = true;
-    });
-    frame = requestAnimationFrame(draw);
+
+    load();
     return () => {
-      cancelAnimationFrame(frame);
-      gl.deleteBuffer(mesh);
-      gl.deleteProgram(program);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      controller.abort();
+      viewer?.remove();
     };
   }
 
-  return {mount};
+  return {mount, update};
 })();
