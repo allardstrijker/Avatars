@@ -43,3 +43,11 @@ De waarden in de meegeleverde profielen zijn bewerkbare voorbeeldinstellingen vo
 AvatarAI probeert voor Allard standaard `models/allard.glb` en daarna `models/allard.gbd`. De tweede naam is bedoeld voor een bestand dat intern een geldig GLB model bevat. Een expliciete waarde bij `model` krijgt voorrang.
 
 Verwijder bij een update de oude voorbeeldprofielen Nora, Samira en David uit de repository als ze niet in de teamlijst thuishoren. Behoud je eigen modellen en voeg aangepaste profielinhoud samen met de nieuwe metadata. Bij publicatie leest GitHub Actions alle beschikbare profielbestanden opnieuw in.
+
+## Profielen, stemmen en GLB controleren
+
+In **Instellingen** zie je hoeveel profielen zijn geladen, eventuele leesproblemen en welk model per collega is gebruikt. De applicatie combineert de gepubliceerde profielindex met de openbare bestandslijst van de repository bij uitwerking op GitHub Pages. Een nieuw profiel moet ook aanwezig zijn op de gepubliceerde site. Verander bij het hergebruiken van deze app in een andere repository de metadata `github-repository` in `index.html`. Een basisprofiel heeft alleen een uniek `id` en `name` nodig. Zonder uitgewerkte vragen gebruikt het een algemene bijdrage.
+
+De browser kiest voor **man** of **vrouw** een herkenbare Nederlandse stem als die beschikbaar is. Je kunt zelf een stem selecteren in **Instellingen** of een exacte stemnaam opgeven in het profiel met `stem:`. Als er geen passende stem beschikbaar is, verschijnt de spreektekst zonder geluid. Beschikbare stemmen hangen af van je systeem en browser.
+
+Plaats `vendor` naast `index.html`. Daar staat de versie van model viewer die deze toepassing gebruikt. Voor Allard probeert de applicatie eerst `models/allard.glb`, ook als de oude hoofdlettervariant nog in het profiel staat.

@@ -46,11 +46,15 @@ function readTemplate(source) {
     }
   }
   for (const key of Object.keys(sections)) sections[key] = sections[key].trim();
-  if (!/^[a-z][a-z0-9_]*$/.test(fields.id) || !fields.name || !fields.role ||
-      !fields.keywords || !sections.Antwoord || !sections.Verdieping || !sections.Vraag) {
-    throw new Error("Controleer de verplichte velden en koppen in het voorbeeld.");
+  fields.id = fields.id?.toLowerCase();
+  if (!/^[a-z][a-z0-9_-]*$/.test(fields.id || "") || !fields.name) {
+    throw new Error("Vul bovenaan een uniek id en een naam in.");
   }
-  return {...fields, terms: fields.keywords.split(",").map(words).filter(term => term.length), sections};
+  fields.role ||= "Collega";
+  sections.Antwoord ||= "Laten we de vraag bekijken aan de hand van een voorbeeld uit je praktijk.";
+  sections.Verdieping ||= "Welke afweging zou je in dat voorbeeld willen bespreken?";
+  sections.Vraag ||= "Welke situatie wil je bespreken?";
+  return {...fields, terms: (fields.keywords || "").split(",").map(words).filter(term => term.length), sections};
 }
 
 function words(value) {
@@ -145,17 +149,21 @@ function renderTiles() {
     tile.append(portrait, meta);
     tiles.set(expert.id, tile);
     byId("stage").append(tile);
-    let cleanup = avatar3D.mount(portrait, appearance, index);
-    const removeModel = modelAvatars.mount(portrait, expert, () => {
-      cleanup?.();
-      cleanup = null;
+    const row = create("div");
+    const modelStatus = create("p");
+    modelStatus.className = "modelStatus";
+    let cleanup;
+    const removeModel = modelAvatars.mount(portrait, expert, (loaded, message) => {
+      modelStatus.textContent = `${expert.name}: ${message}`;
+      // Limit simultaneous WebGL contexts on devices with smaller GPU budgets.
+      if (!loaded && index < 4) cleanup = avatar3D.mount(portrait, appearance, index);
     });
     avatarCleanups.push(() => {
       removeModel?.();
       cleanup?.();
     });
 
-    const row = create("div");
+    row.append(modelStatus);
     const label = create("label", expert.name + " ");
     const file = create("input");
     file.type = "file";
@@ -208,6 +216,52 @@ function stopTalking() {
   if ("speechSynthesis" in window) speechSynthesis.cancel();
 }
 
+function dutchVoices() {
+  return speechSynthesis.getVoices().filter(voice => /^nl(?:[-_]|$)/i.test(voice.lang));
+}
+
+function voiceFor(expert, voices) {
+  let saved;
+  try { saved = localStorage.getItem(`avatarai.voice.${expert.id}`); } catch {}
+  const wanted = saved || expert.stem;
+  const exact = wanted && voices.find(voice => [voice.name, voice.voiceURI].includes(wanted));
+  if (exact) return exact;
+  const gender = expert.geslacht?.toLowerCase();
+  const names = gender === "man" ? /\b(frank|maarten|arnaud|bart|male)\b/i :
+    gender === "vrouw" ? /\b(fenna|colette|ellen|claire|laura|lotte|female|xlc)\b/i : null;
+  return names ? voices.find(voice => names.test(voice.name)) : voices[0];
+}
+
+function renderVoiceControls() {
+  const panel = byId("voiceControls");
+  panel.replaceChildren();
+  if (!("speechSynthesis" in window)) return;
+  const voices = dutchVoices();
+  if (!voices.length) {
+    panel.append(create("p", "Deze browser biedt nog geen Nederlandse stemmen aan."));
+    return;
+  }
+  for (const expert of experts.values()) {
+    const label = create("label", expert.name + " ");
+    const select = create("select");
+    const automatic = create("option", "Automatisch");
+    automatic.value = "";
+    select.append(automatic);
+    for (const voice of voices) {
+      const option = create("option", voice.name + " (" + voice.lang + ")");
+      option.value = voice.voiceURI;
+      select.append(option);
+    }
+    const key = `avatarai.voice.${expert.id}`;
+    try { select.value = localStorage.getItem(key) || ""; } catch {}
+    select.onchange = () => {
+      try { localStorage.setItem(key, select.value); } catch {}
+    };
+    label.append(select);
+    panel.append(label);
+  }
+}
+
 function talk(expert, message, done) {
   stopTalking();
   setActive(expert.id);
@@ -223,11 +277,11 @@ function talk(expert, message, done) {
     stopTalking();
     done?.();
   };
-  if (speech && "speechSynthesis" in window) {
+  const voice = speech && "speechSynthesis" in window ? voiceFor(expert, dutchVoices()) : null;
+  if (voice) {
     const utterance = new SpeechSynthesisUtterance(message);
-    utterance.lang = "nl-NL";
-    const voices = speechSynthesis.getVoices().filter(voice => voice.lang.startsWith("nl"));
-    if (voices.length) utterance.voice = voices[[...experts.keys()].indexOf(expert.id) % voices.length];
+    utterance.lang = voice.lang;
+    utterance.voice = voice;
     utterance.onend = finish;
     utterance.onerror = finish;
     idleTimer = setTimeout(finish, Math.max(10000, message.length * 140));
@@ -415,7 +469,13 @@ byId("layout").onclick = event => {
   event.currentTarget.textContent = presentation ? "Gespreksweergave" : "Presentatieweergave";
 };
 byId("randomColleague").onclick = () => consult();
-byId("settings").onclick = () => byId("dialog").showModal();
+byId("settings").onclick = () => {
+  renderVoiceControls();
+  byId("dialog").showModal();
+};
+if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", () => {
+  if (byId("dialog").open) renderVoiceControls();
+});
 byId("clear").onclick = clearMaterial;
 byId("reset").onclick = () => { if (experts.has(hostId)) reset(); };
 byId("speech").disabled = !("speechSynthesis" in window);
@@ -455,6 +515,35 @@ byId("import").onchange = async event => {
   input.value = "";
 };
 
+async function profileFiles() {
+  let published = [];
+  try {
+    const index = await fetch("templates/index.json", {cache: "no-cache"});
+    if (index.ok) {
+      const files = await index.json();
+      if (Array.isArray(files)) published = files;
+    }
+  } catch {
+    // The repository listing can still supply paths when the index is unavailable.
+  }
+  const repo = document.querySelector('meta[name="github-repository"]')?.content;
+  if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return published;
+  try {
+    const source = await fetch(`https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`, {
+      signal: AbortSignal.timeout(3500)
+    });
+    if (!source.ok) return published;
+    const {tree} = await source.json();
+    const archived = new Set(["nora.md", "david.md", "samira.md"]);
+    const scanned = tree.filter(item => item.type === "blob" && /^templates\/.+\.md$/i.test(item.path))
+      .map(item => item.path.slice("templates/".length))
+      .filter(file => !archived.has(file.toLowerCase()));
+    return [...new Set([...published, ...scanned])];
+  } catch {
+    return published;
+  }
+}
+
 async function initialize() {
   for (const prompt of ["Welke AI ontwikkelingen zijn relevant?", "Welke toetsvorm past hierbij?", "Hoe kan ik AI inzetten?", "Hoe ontwerp ik leeractiviteiten?"]) {
     const button = create("button", prompt);
@@ -462,9 +551,8 @@ async function initialize() {
     byId("suggestions").append(button);
   }
   try {
-    const index = await fetch("templates/index.json", {cache: "no-cache"});
-    if (!index.ok) throw new Error("Profielenindex ophalen mislukt.");
-    const files = await index.json();
+    const files = await profileFiles();
+    const notices = [];
     const results = await Promise.allSettled(files.map(async file => {
       const path = file.split("/").map(encodeURIComponent).join("/");
       const response = await fetch(`templates/${path}`, {cache: "no-cache"});
@@ -475,12 +563,13 @@ async function initialize() {
       if (result.status === "fulfilled" && !experts.has(result.value.id)) {
         experts.set(result.value.id, result.value);
       } else {
-        console.warn(`Profiel overgeslagen: ${files[index]}`, result.reason);
+        notices.push(`${files[index]}: ${result.reason?.message || "dit id bestaat al"}`);
       }
     });
     if (!experts.has(hostId)) throw new Error("Het profiel van PeterAI ontbreekt.");
     renderTiles();
     renderConsultations();
+    byId("profileStatus").textContent = [`${experts.size} profielen geladen.`, ...notices].join(" ");
     reset();
   } catch (error) {
     addMessage("AvatarAI", "De gesprekssjablonen konden niet worden geladen. Vernieuw de pagina.");
