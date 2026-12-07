@@ -1,4 +1,4 @@
-# Expertkamer op GitHub Pages
+# AvatarAI op GitHub Pages
 
 1. Maak een GitHub repository en upload de uitgepakte inhoud naar de hoofdmap van de branch `main`. Houd de map `templates` intact. Zorg dat `index.html` direct in de hoofdmap staat.
 2. Open **Settings**, daarna **Pages**. Kies bij **Source** voor **Deploy from a branch**.
@@ -16,3 +16,11 @@ Bij openbare publicatie zijn de meegeleverde bestanden direct toegankelijk. Gebr
 ## 3D avatars
 
 De ingebouwde gezichten worden rechtstreeks in WebGL getekend. Er zijn geen externe modellen of bibliotheken nodig. Tijdens een spreekbeurt bewegen de mond en het hoofd. Deze animatie volgt de spreekbeurt op tijd en bevat geen lipsynchronisatie per klank. Bij verminderde beweging blijven de 3D gezichten stil. Als WebGL niet beschikbaar is gebruikt de app de eenvoudige portretten.
+
+## Collegiale consultatie
+
+PeterAI is de hoofdexpert. Nora, Samira en David kunnen met een openingswoord deelnemen aan het gesprek en PeterAI een vraag uit hun expertise stellen. Je kunt beide routes uitproberen: typ een eigen vraag of open **Vragen van collega’s aan PeterAI** en kies een collega.
+
+De inhoud komt uit de Markdownbestanden. Per collega kun je een eerbetoon opnemen onder **Opening**, een vraag onder **Collegavraag** en een antwoord van PeterAI onder **Advies PeterAI**. De opening wordt één keer per gesprek getoond. Gebruik voor PeterAI zelf `templates/peterai.md` met `id: peterai`. De voorbeeldteksten kunnen worden aangevuld met concrete, geverifieerde projecten van Peter.
+
+Met **Presentatieweergave** staan de avatars in een compacte balk boven het grotere presentatiescherm. Met **Gespreksweergave** keer je terug.

@@ -3,3 +3,29 @@
 .portrait .avatar3d{position:absolute;inset:0;display:block;width:100%;height:100%;background:radial-gradient(at 48% 20%,var(--tone),#263846 85%)}
 .portrait .avatar3d[hidden]{display:none}
 .portrait video{z-index:1}
+
+.intro h1{font-size:clamp(1.65rem,3vw,2.65rem);max-width:28ch}
+.intro h1 span{display:block;color:var(--accent);font-size:.68em;margin-top:.25rem}
+.intro .legacy{margin-top:.45rem;color:var(--muted)}
+.prompts{border-top:1px solid var(--border)}
+.prompts details{padding:0 1rem .7rem}
+.prompts details summary{cursor:pointer;color:var(--accent)}
+.prompts details .suggestions{padding:.5rem 0 0}
+.presentation .stage{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(108px,147px);grid-template-columns:none;justify-content:start;overflow-x:auto;margin:0}
+.presentation .tile{min-height:0}
+.presentation .portrait{height:74px}
+.presentation .meta{padding:.3rem .5rem}
+.presentation .meta small{font-size:.76rem}
+.presentation .board{min-height:clamp(450px,64vh,780px)}
+.presentation #material img{max-height:62vh;width:100%;object-position:left center}
+@media(min-width:851px){
+  .presentation main{grid-template-columns:minmax(0,3fr) minmax(330px,1fr);gap:1rem;padding:1.5rem clamp(1rem,3vw,2.5rem)}
+  .presentation .room{display:contents}
+  .presentation .intro,.presentation .stage{grid-column:1/-1}
+  .presentation .board{grid-column:1;align-self:stretch}
+  .presentation aside{grid-column:2;margin:0;min-height:clamp(450px,64vh,780px)}
+}
+@media(max-width:850px){
+  .presentation .stage{margin:1rem 0}
+  .presentation .board{min-height:340px}
+}

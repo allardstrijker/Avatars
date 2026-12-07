@@ -11,7 +11,9 @@ const colors = [
   ["#776557", "#ac7151", "#352a25", "#b68762"],
   ["#4c657e", "#c29373", "#29252b", "#7499ba"]
 ];
-let active = "allard";
+const hostId = "peterai";
+const introduced = new Set();
+let active = hostId;
 let pending = null;
 let speech = false;
 let turn = 0;
@@ -241,11 +243,45 @@ function showMaterial(expert) {
   byId("clear").hidden = false;
 }
 
+function introduce(expert, next) {
+  const opening = expert.sections.Opening;
+  if (!opening || introduced.has(expert.id)) {
+    next();
+    return;
+  }
+  introduced.add(expert.id);
+  talk(expert, opening, next);
+}
+
+function consult(expert) {
+  const host = experts.get(hostId);
+  turn++;
+  pending = null;
+  introduce(expert, () => talk(expert, expert.sections.Collegavraag, () => {
+    showMaterial(expert);
+    talk(host, expert.sections["Advies PeterAI"]);
+  }));
+}
+
+function renderConsultations() {
+  const container = byId("colleagueQuestions");
+  container.replaceChildren();
+  for (const expert of experts.values()) {
+    if (expert.id === hostId || !expert.sections.Collegavraag || !expert.sections["Advies PeterAI"]) continue;
+    const button = create("button", expert.name);
+    button.type = "button";
+    button.title = expert.sections.Collegavraag;
+    button.onclick = () => consult(expert);
+    container.append(button);
+  }
+  byId("consultations").hidden = !container.hasChildNodes();
+}
+
 function ask(question, requested) {
-  if (!question.trim() || !experts.has("allard")) return;
+  if (!question.trim() || !experts.has(hostId)) return;
   turn++;
   addMessage("Jij", question, true);
-  const host = experts.get("allard");
+  const host = experts.get(hostId);
   const selected = requested || chooseExpert(question);
   const expert = selected || pending;
   if (!expert) {
@@ -253,15 +289,15 @@ function ask(question, requested) {
     return;
   }
   const followup = pending?.id === expert.id && !requested;
-  const respond = () => {
+  const respond = () => introduce(expert, () => {
     const sections = expert.sections;
     showMaterial(expert);
     pending = followup ? null : expert;
     talk(expert, followup ? sections.Verdieping : `${sections.Antwoord} ${sections.Vraag}`);
-  };
-  if (expert.id !== "allard" && expert.id !== active) {
-    setActive("allard");
-    talk(host, `Ik vraag ${expert.name} om mee te denken. ${expert.name} kan je verder helpen vanuit deze expertise: ${expert.role.toLocaleLowerCase("nl")}.`, respond);
+  });
+  if (expert.id !== hostId && expert.id !== active) {
+    setActive(hostId);
+    talk(host, `Ik nodig ${expert.name} uit om mee te denken.`, respond);
   } else respond();
 }
 
@@ -274,16 +310,22 @@ function reset() {
   turn++;
   stopTalking();
   pending = null;
-  setActive("allard");
+  introduced.clear();
+  setActive(hostId);
   byId("messages").replaceChildren();
   byId("question").value = "";
-  clearMaterial();
-  addMessage(experts.get("allard").name, "Welkom. Waar wil je vandaag samen naar kijken?");
+  showMaterial(experts.get(hostId));
+  addMessage(experts.get(hostId).name, "Welkom. Welke ontwikkeling rond AI wil je samen verkennen?");
 }
 
+byId("layout").onclick = event => {
+  const presentation = document.body.classList.toggle("presentation");
+  event.currentTarget.setAttribute("aria-pressed", String(presentation));
+  event.currentTarget.textContent = presentation ? "Gespreksweergave" : "Presentatieweergave";
+};
 byId("settings").onclick = () => byId("dialog").showModal();
 byId("clear").onclick = clearMaterial;
-byId("reset").onclick = () => { if (experts.has("allard")) reset(); };
+byId("reset").onclick = () => { if (experts.has(hostId)) reset(); };
 byId("speech").disabled = !("speechSynthesis" in window);
 byId("speech").onclick = event => {
   speech = !speech;
@@ -314,28 +356,30 @@ byId("import").onchange = async event => {
   }
   turn++;
   renderTiles();
+  renderConsultations();
   byId("status").textContent = notes.join(" ");
   input.disabled = false;
   input.value = "";
 };
 
 async function initialize() {
-  for (const prompt of ["Hoe ontwerp ik een cursus?", "Welke toetsvorm past hierbij?", "Hoe kan ik AI inzetten?", "Hoe ontwerp ik leeractiviteiten?"]) {
+  for (const prompt of ["Welke AI ontwikkelingen zijn relevant?", "Welke toetsvorm past hierbij?", "Samira, hoe kan ik AI inzetten?", "Hoe ontwerp ik leeractiviteiten?"]) {
     const button = create("button", prompt);
     button.onclick = () => ask(prompt);
     byId("suggestions").append(button);
   }
   try {
-    const defaults = await Promise.all(["allard", "nora", "samira", "david"].map(async id => {
+    const defaults = await Promise.all([hostId, "nora", "samira", "david"].map(async id => {
       const response = await fetch(`templates/${id}.md`);
       if (!response.ok) throw new Error("Sjablonen ophalen mislukt.");
       return readTemplate(await response.text());
     }));
     for (const expert of defaults) experts.set(expert.id, expert);
     renderTiles();
+    renderConsultations();
     reset();
   } catch (error) {
-    addMessage("Expertkamer", "De gesprekssjablonen konden niet worden geladen. Vernieuw de pagina.");
+    addMessage("AvatarAI", "De gesprekssjablonen konden niet worden geladen. Vernieuw de pagina.");
   }
 }
 
