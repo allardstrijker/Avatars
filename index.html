@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expertkamer</title>
+<link rel="stylesheet" href="style.css">
+<script src="avatar3d.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="brand">Expertkamer</div><div class="tools"><button id="speech" aria-pressed="false">Spraak aan</button><button id="settings">Instellingen</button></div></header>
+<main>
+<section class="room" aria-labelledby="roomTitle">
+<div class="intro"><p class="eyebrow">Adviesgesprek</p><h1 id="roomTitle">Onderwijsontwikkeling</h1><p>Leg je vraag voor aan Allard. Hij kan een collega uitnodigen om mee te denken.</p></div>
+<div class="stage" id="stage"></div>
+<section class="board"><div class="boardHeader"><h2>Gedeeld materiaal</h2><button id="clear" hidden>Sluiten</button></div><div id="material">Hier verschijnen toelichtingen en afbeeldingen van de experts.</div></section>
+</section>
+<aside aria-labelledby="chatTitle"><div class="chatHeader"><h2 id="chatTitle">Gesprek</h2><button id="reset">Nieuw gesprek</button></div>
+<div id="messages" role="log" aria-label="Gespreksberichten"></div>
+<div id="suggestions" class="suggestions"></div>
+<form id="ask"><label for="question">Jouw vraag</label><div class="compose"><input id="question" type="text" autocomplete="off" required maxlength="600" placeholder="Typ je vraag"><button class="primary">Verstuur</button></div></form></aside>
+</main>
+<dialog id="dialog"><form method="dialog" class="dialogHeader"><h2>Instellingen</h2><button>Gereed</button></form>
+<p>Importeer Markdown met de velden id, name, role en keywords, gevolgd door de koppen Antwoord, Verdieping en Vraag. Download een voorbeeld om de indeling te zien.</p>
+<label>Gesprekssjablonen <input id="import" type="file" accept=".md,text/markdown" multiple></label>
+<a href="templates/nora.md" download>Voorbeeld downloaden</a>
+<p>Kies optioneel per expert een lokale video. De video wordt gedempt afgespeeld zolang de expert actief spreekt.</p><div id="mediaControls"></div><p id="status" role="status"></p></dialog>
+</body></html>
