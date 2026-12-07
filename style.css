@@ -44,3 +44,7 @@ header .brand{margin:0;font-size:clamp(1.05rem,2.1vw,1.55rem);line-height:1.25;l
 .portrait .glb-avatar.pending{opacity:0}
 #voiceControls select{max-width:100%;margin-left:.5rem}
 .modelStatus{font-size:.875rem}
+.replay{font-size:.82rem;margin-top:.35rem}
+#soundStatus{font-size:.86rem;color:var(--muted);padding:0 .9rem}
+#soundStatus:empty{display:none}
+.chatHeader #soundStatus{padding:0;margin:.25rem 0 0}

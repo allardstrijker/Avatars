@@ -16,8 +16,11 @@ const introduced = new Set();
 const participated = new Set();
 let exchangeInProgress = false;
 let active = hostId;
-let pending = null;
 let speech = false;
+let utterance;
+let cancelPlayback;
+const recordingPlayer = byId("recordingPlayer");
+const claudeId = "claude";
 let turn = 0;
 let idleTimer;
 let speakingTile;
@@ -54,30 +57,7 @@ function readTemplate(source) {
   sections.Antwoord ||= "Laten we de vraag bekijken aan de hand van een voorbeeld uit je praktijk.";
   sections.Verdieping ||= "Welke afweging zou je in dat voorbeeld willen bespreken?";
   sections.Vraag ||= "Welke situatie wil je bespreken?";
-  return {...fields, terms: (fields.keywords || "").split(",").map(words).filter(term => term.length), sections};
-}
-
-function words(value) {
-  return value.toLocaleLowerCase("nl").normalize("NFD").replace(/\p{M}/gu, "").match(/[\p{L}\p{N}]+/gu) || [];
-}
-
-function includesWords(question, term) {
-  return question.some((_, index) => term.every((word, offset) => question[index + offset] === word));
-}
-
-function chooseExpert(question) {
-  const tokens = words(question);
-  let best;
-  let points = 0;
-  for (const expert of experts.values()) {
-    const score = includesWords(tokens, words(expert.name)) ? 100 :
-      expert.terms.reduce((total, term) => total + Number(includesWords(tokens, term)), 0);
-    if (score > points || (score === points && score && expert.id === active)) {
-      best = expert;
-      points = score;
-    }
-  }
-  return best;
+  return {...fields, sections};
 }
 
 function appearanceFor(expert, index) {
@@ -106,7 +86,7 @@ function renderTiles() {
     tile.type = "button";
     tile.className = "tile";
     tile.setAttribute("aria-label", `Vraag ${expert.name}, ${expert.role}`);
-    tile.onclick = () => ask(`Ik wil ${expert.name} spreken.`, expert);
+    tile.onclick = () => giveTurn(expert);
     const portrait = create("span");
     portrait.className = "portrait";
     portrait.setAttribute("aria-hidden", "true");
@@ -145,7 +125,7 @@ function renderTiles() {
     }
     const meta = create("span");
     meta.className = "meta";
-    meta.append(create("strong", expert.name), create("small", expert.role));
+    meta.append(create("strong", expert.name), create("small", expert.id === hostId ? "Expert" : expert.expertise || expert.role));
     tile.append(portrait, meta);
     tiles.set(expert.id, tile);
     byId("stage").append(tile);
@@ -155,8 +135,7 @@ function renderTiles() {
     let cleanup;
     const removeModel = modelAvatars.mount(portrait, expert, (loaded, message) => {
       modelStatus.textContent = `${expert.name}: ${message}`;
-      // Limit simultaneous WebGL contexts on devices with smaller GPU budgets.
-      if (!loaded && index < 4) cleanup = avatar3D.mount(portrait, appearance, index);
+      if (!loaded) cleanup = avatar3D.mount(portrait, appearance, index);
     });
     avatarCleanups.push(() => {
       removeModel?.();
@@ -203,6 +182,7 @@ function addMessage(name, message, user = false) {
   const log = byId("messages");
   log.append(entry);
   log.scrollTop = log.scrollHeight;
+  return entry;
 }
 
 function stopTalking() {
@@ -213,7 +193,18 @@ function stopTalking() {
     modelAvatars.update(speakingTile.querySelector(".portrait"));
     speakingTile = null;
   }
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  stopAudio();
+}
+
+function stopAudio() {
+  cancelPlayback?.();
+  cancelPlayback = undefined;
+  if (utterance) {
+    utterance.onend = null;
+    utterance.onerror = null;
+    utterance = undefined;
+    speechSynthesis.cancel();
+  }
 }
 
 function dutchVoices() {
@@ -227,7 +218,7 @@ function voiceFor(expert, voices) {
   const exact = wanted && voices.find(voice => [voice.name, voice.voiceURI].includes(wanted));
   if (exact) return exact;
   const gender = expert.geslacht?.toLowerCase();
-  const names = gender === "man" ? /\b(frank|maarten|arnaud|bart|male)\b/i :
+  const names = gender === "man" ? /\b(frank|maarten|arnaud|bart|xander|male)\b/i :
     gender === "vrouw" ? /\b(fenna|colette|ellen|claire|laura|lotte|female|xlc)\b/i : null;
   return names ? voices.find(voice => names.test(voice.name)) : voices[0];
 }
@@ -262,30 +253,93 @@ function renderVoiceControls() {
   }
 }
 
-function talk(expert, message, done) {
+function recordingFor(expert, key) {
+  if (!key) return;
+  for (const line of (expert.sections.Audio || "").split(/\r?\n/)) {
+    const [label, raw] = line.split(/:(.*)/s);
+    const filename = raw?.trim();
+    if (label.trim() === key && /^[^/\\]+\.(mp3|wav|m4a|ogg)$/i.test(filename || "")) {
+      return `Audio/${encodeURIComponent(filename)}`;
+    }
+  }
+}
+
+function playSpeech(expert, message, clip, complete, failed) {
+  function speakText() {
+    if (!("speechSynthesis" in window)) {
+      failed();
+      return;
+    }
+    const voice = voiceFor(expert, dutchVoices());
+    utterance = new SpeechSynthesisUtterance(message);
+    utterance.lang = voice?.lang || "nl-NL";
+    if (voice) utterance.voice = voice;
+    utterance.onend = complete;
+    utterance.onerror = failed;
+    speechSynthesis.speak(utterance);
+  }
+
+  if (!clip) {
+    speakText();
+    return;
+  }
+  let waiting = true;
+  function clean() {
+    recordingPlayer.onended = null;
+    recordingPlayer.onerror = null;
+    waiting = false;
+  }
+  function fallback() {
+    if (!waiting) return;
+    clean();
+    recordingPlayer.pause();
+    speakText();
+  }
+  cancelPlayback = () => {
+    clean();
+    recordingPlayer.pause();
+  };
+  recordingPlayer.onended = () => {
+    clean();
+    complete();
+  };
+  recordingPlayer.onerror = fallback;
+  recordingPlayer.src = clip;
+  recordingPlayer.play().catch(fallback);
+}
+
+function talk(expert, message, done, audioKey) {
   stopTalking();
   setActive(expert.id);
-  addMessage(expert.name, message);
+  const entry = addMessage(expert.name, message);
   const tile = tiles.get(expert.id);
+  const clip = recordingFor(expert, audioKey);
+  const currentTurn = turn;
+  const replay = create("button", "Speel af");
+  replay.type = "button";
+  replay.className = "replay";
+  replay.onclick = () => {
+    if (speakingTile) return;
+    stopAudio();
+    playSpeech(expert, message, clip, () => { replay.textContent = "Speel af"; },
+      () => { replay.textContent = "Probeer geluid opnieuw"; });
+  };
+  entry.append(replay);
   speakingTile = tile;
   tile.classList.add("speaking");
   tile.querySelector("video")?.play().catch(() => {});
   modelAvatars.update(tile.querySelector(".portrait"));
-  const currentTurn = turn;
   const finish = () => {
     if (currentTurn !== turn || speakingTile !== tile) return;
     stopTalking();
     done?.();
   };
-  const voice = speech && "speechSynthesis" in window ? voiceFor(expert, dutchVoices()) : null;
-  if (voice) {
-    const utterance = new SpeechSynthesisUtterance(message);
-    utterance.lang = voice.lang;
-    utterance.voice = voice;
-    utterance.onend = finish;
-    utterance.onerror = finish;
+  if (speech) {
     idleTimer = setTimeout(finish, Math.max(10000, message.length * 140));
-    speechSynthesis.speak(utterance);
+    playSpeech(expert, message, clip, finish, () => {
+      byId("soundStatus").textContent = "Tik op Speel af bij het bericht om geluid opnieuw te proberen.";
+      finish();
+    });
   } else {
     idleTimer = setTimeout(finish, done ? 550 : 2000);
   }
@@ -335,7 +389,7 @@ function introduce(expert, next) {
     return;
   }
   introduced.add(expert.id);
-  talk(expert, opening, next);
+  talk(expert, opening, next, "Opening");
 }
 
 function pick(values) {
@@ -353,50 +407,79 @@ function colleagueQuestions(expert) {
 }
 
 function colleaguesInTurn() {
-  const colleagues = [...experts.values()].filter(expert => expert.id !== hostId);
+  const colleagues = [...experts.values()].filter(expert => expert.id !== hostId && expert.id !== claudeId);
   const unused = colleagues.filter(expert => !participated.has(expert.id));
   if (unused.length) return unused;
   participated.clear();
   return colleagues;
 }
 
-function finishContribution(expert, answer = "") {
-  const thanks = pick(listItems(expert.sections.Bedankjes)) || `Dank je wel voor je bijdrage, ${expert.name}.`;
-  talk(experts.get(hostId), [answer, thanks].filter(Boolean).join(" "), () => {
-    exchangeInProgress = false;
-  });
+function claudeReply(done) {
+  const claude = experts.get(claudeId);
+  if (!claude) {
+    done?.();
+    return;
+  }
+  const lines = listItems(claude.sections.Reacties);
+  talk(claude, pick(lines) || "Ja, daar zit wat in. Of het straks zo uitpakt, weten we nog niet.", done);
 }
 
-function invite(expert, respond) {
-  exchangeInProgress = true;
-  talk(experts.get(hostId), `Ik nodig ${expert.name} uit om mee te denken.`, () => {
-    introduce(expert, () => {
-      participated.add(expert.id);
-      respond();
-    });
-  });
+function finishContribution(expert, answer = "") {
+  const host = experts.get(hostId);
+  const thanks = pick(listItems(expert.sections.Bedankjes)) || `Thanks, ${expert.name}.`;
+  const refer = experts.has(claudeId) && Math.random() < .6;
+  const request = refer ? pick(["Ik vraag het ook even aan Claude.", "Claude, hoe zie jij dat?", "Even bij Claude checken."]) : "";
+  const done = () => { exchangeInProgress = false; };
+  talk(host, [answer, thanks, request].filter(Boolean).join(" "),
+    refer ? () => claudeReply(done) : done);
 }
 
 function consult(preferred) {
-  if (exchangeInProgress) return;
-  const eligible = colleaguesInTurn();
+  if (!preferred && exchangeInProgress) return;
+  const eligible = preferred ? [preferred] : colleaguesInTurn();
   const canAsk = eligible.filter(expert => colleagueQuestions(expert).length);
-  const expert = canAsk.find(expert => expert.id === preferred?.id) || pick(canAsk) || pick(eligible);
+  const expert = preferred || pick(canAsk) || pick(eligible);
   if (!expert) return;
   const questions = colleagueQuestions(expert);
   const question = pick(questions);
+  const index = questions.indexOf(question);
   const answers = listItems(expert.sections["Adviezen PeterAI"]);
-  const answer = answers[questions.indexOf(question)] || expert.sections["Advies PeterAI"] ||
-    experts.get(hostId).sections.Antwoord;
+  const answer = answers[index] || expert.sections["Advies PeterAI"] || experts.get(hostId).sections.Antwoord;
   turn++;
-  pending = null;
-  invite(expert, () => {
+  exchangeInProgress = true;
+  const contribution = () => introduce(expert, () => {
+    participated.add(expert.id);
     showMaterial(expert);
     if (question) {
-      talk(expert, question, () => finishContribution(expert, answer));
+      talk(expert, question, () => finishContribution(expert, answer), `Collegavraag ${index + 1}`);
     } else {
-      talk(expert, expert.sections.Antwoord, () => finishContribution(expert));
+      talk(expert, expert.sections.Antwoord, () => finishContribution(expert), "Antwoord");
     }
+  });
+  if (preferred) contribution();
+  else talk(experts.get(hostId), `${expert.name}, kun jij hier iets over zeggen?`, contribution);
+}
+
+function giveTurn(expert) {
+  if (expert.id === claudeId) {
+    turn++;
+    exchangeInProgress = false;
+    claudeReply();
+    return;
+  }
+  if (expert.id === hostId) {
+    turn++;
+    exchangeInProgress = false;
+    showMaterial(expert);
+    talk(expert, expert.sections.Antwoord, undefined, "Antwoord");
+    return;
+  }
+  turn++;
+  exchangeInProgress = true;
+  introduce(expert, () => {
+    participated.add(expert.id);
+    showMaterial(expert);
+    talk(expert, expert.sections.Antwoord, () => finishContribution(expert), "Antwoord");
   });
 }
 
@@ -414,34 +497,13 @@ function renderConsultations() {
   byId("consultations").hidden = !container.hasChildNodes();
 }
 
-function ask(question, requested) {
-  if (!question.trim() || !experts.has(hostId) || exchangeInProgress) return;
+function ask(question) {
+  if (!question.trim() || !experts.has(hostId)) return;
   turn++;
+  exchangeInProgress = false;
   addMessage("Jij", question, true);
-  const host = experts.get(hostId);
-  const selected = requested || chooseExpert(question);
-  const expert = selected || pending;
-  if (!expert) {
-    talk(host, "Over welk onderwerp wil je advies? Je kunt ook rechtstreeks een expert kiezen.");
-    return;
-  }
-  const followup = pending?.id === expert.id && !requested;
-  const sections = expert.sections;
-  if (expert.id !== hostId && !followup && !colleaguesInTurn().includes(expert)) {
-    consult();
-    return;
-  }
-  const respond = () => {
-    showMaterial(expert);
-    pending = followup ? null : expert;
-    const message = followup ? sections.Verdieping : `${sections.Antwoord} ${sections.Vraag}`;
-    talk(expert, message, expert.id === hostId ? undefined : () => finishContribution(expert));
-  };
-  if (expert.id === hostId) respond();
-  else if (followup) {
-    exchangeInProgress = true;
-    respond();
-  } else invite(expert, respond);
+  if (experts.has(claudeId)) claudeReply();
+  else talk(experts.get(hostId), "Claude is er nog niet bij. Kijk even of zijn profiel is geladen.");
 }
 
 function clearMaterial() {
@@ -452,7 +514,6 @@ function clearMaterial() {
 function reset() {
   turn++;
   stopTalking();
-  pending = null;
   introduced.clear();
   participated.clear();
   exchangeInProgress = false;
@@ -460,7 +521,7 @@ function reset() {
   byId("messages").replaceChildren();
   byId("question").value = "";
   showMaterial(experts.get(hostId));
-  addMessage(experts.get(hostId).name, "Welkom. Welke ontwikkeling rond AI wil je samen verkennen?");
+  addMessage(experts.get(hostId).name, "Hoi! Klik op een collega of typ iets voor Claude.");
 }
 
 byId("layout").onclick = event => {
@@ -478,16 +539,28 @@ if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged
 });
 byId("clear").onclick = clearMaterial;
 byId("reset").onclick = () => { if (experts.has(hostId)) reset(); };
-byId("speech").disabled = !("speechSynthesis" in window);
 byId("speech").onclick = event => {
   speech = !speech;
-  event.currentTarget.textContent = speech ? "Spraak uit" : "Spraak aan";
+  event.currentTarget.textContent = speech ? "Geluid uit" : "Geluid aan";
   event.currentTarget.setAttribute("aria-pressed", String(speech));
-  if (!speech && "speechSynthesis" in window) speechSynthesis.cancel();
+  const status = byId("soundStatus");
+  if (speech) {
+    status.textContent = "Geluid staat aan. Kies een collega of stel een vraag.";
+    if (!speakingTile) {
+      recordingPlayer.src = "Audio/stilte.mp3";
+      recordingPlayer.play().catch(() => {
+        status.textContent = "Geluid staat aan. Tik zo nodig op Speel af bij het bericht.";
+      });
+    }
+    if ("speechSynthesis" in window) speechSynthesis.resume();
+  } else {
+    stopTalking();
+    exchangeInProgress = false;
+    status.textContent = "";
+  }
 };
 byId("ask").onsubmit = event => {
   event.preventDefault();
-  if (exchangeInProgress) return;
   const field = byId("question");
   if (field.value.trim()) ask(field.value.trim());
   field.value = "";
@@ -501,7 +574,6 @@ byId("import").onchange = async event => {
     try {
       const expert = readTemplate(await file.text());
       experts.set(expert.id, expert);
-      if (pending?.id === expert.id) pending = expert;
       notes.push(`${file.name} geladen.`);
     } catch (error) {
       notes.push(`${file.name}: ${error.message}`);
@@ -551,7 +623,7 @@ async function initialize() {
     byId("suggestions").append(button);
   }
   try {
-    const files = await profileFiles();
+    const files = [...new Set([...(await profileFiles()), "claude.md"])];
     const notices = [];
     const results = await Promise.allSettled(files.map(async file => {
       const path = file.split("/").map(encodeURIComponent).join("/");

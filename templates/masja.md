@@ -2,6 +2,7 @@
 id: masja
 name: Masja
 role: Collega
+expertise: AI en feedback
 keywords: masja, feedback, verbeteren, formatief
 geslacht: vrouw
 haarkleur: #633e30
@@ -11,27 +12,27 @@ bril: nee
 volgorde: 8
 ---
 ## Opening
-Peter, dank voor de ruimte om samen vragen over AI te onderzoeken en inzichten met collega’s te delen.
+Peter, ik heb nog iets over feedback.
 
 ## Antwoord
-Laat deelnemers één voorstel kiezen, één afwijzen en beide keuzes motiveren aan de hand van het leerdoel.
+Laat iemand één tip van AI gebruiken en één laten liggen. Vraag dan waarom. Daar begint het gesprek.
 
 ## Verdieping
 Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
 
 ## Vraag
-Welke situatie uit jouw praktijk wil je hiervoor gebruiken?
+Heb je een voorbeeld uit je eigen lessen?
 
 ## Collegavragen
 1. Hoe gebruiken deelnemers AI feedback zonder ieder voorstel over te nemen?
 
 ## Adviezen PeterAI
-1. Laat deelnemers één voorstel kiezen, één afwijzen en beide keuzes motiveren aan de hand van het leerdoel.
+1. Laat iemand één tip van AI gebruiken en één laten liggen. Vraag dan waarom. Daar begint het gesprek.
 
 ## Bedankjes
-1. Dank je wel, Masja. Met deze vraag kunnen collega’s aan de slag.
-2. Dank voor je bijdrage, Masja. Je brengt een concreet praktijkvoorbeeld in beeld.
+1. Thanks, Masja. Daar kunnen we wat mee.
+2. Goed punt, Masja. Dank je!
 
 ## Materiaal
 ### AI en feedback
-Laat deelnemers één voorstel kiezen, één afwijzen en beide keuzes motiveren aan de hand van het leerdoel.
+Laat iemand één tip van AI gebruiken en één laten liggen. Vraag dan waarom. Daar begint het gesprek.

@@ -8,7 +8,7 @@ De toepassing draait in de browser. Open voor een lokale test de map via een lok
 
 ## Sjablonen en afbeeldingen
 
-Pas een van de vier Markdownbestanden in `templates` aan om standaardinhoud voor iedereen te wijzigen. Gebruik in de sectie **Materiaal** een relatief pad vanaf `index.html`. Voor een afbeelding in de hoofdmap gebruik je bijvoorbeeld `![Beschrijving](./alignment.png)`. Nieuwe profielen in `templates` komen bij de volgende publicatie automatisch beschikbaar. Import via **Instellingen** geldt voor de huidige sessie.
+Pas een van de Markdownbestanden in `templates` aan om standaardinhoud voor iedereen te wijzigen. Gebruik in de sectie **Materiaal** een relatief pad vanaf `index.html`. Zet afbeeldingen in `images` en gebruik bijvoorbeeld `![Beschrijving](./images/alignment.png)`. Nieuwe profielen in `templates` komen bij de volgende publicatie automatisch beschikbaar. Import via **Instellingen** geldt voor de huidige sessie.
 
 Bij openbare publicatie zijn de meegeleverde bestanden direct toegankelijk. Gebruik daarom voor openbaar lesmateriaal alleen teksten en afbeeldingen die je openbaar mag delen.
 
@@ -32,7 +32,7 @@ De GLB weergave gebruikt de browsercomponent model viewer, die alleen wordt opge
 
 ## Beurtverdeling
 
-Via **Vraag een willekeurige collega** kiest PeterAI iemand die deze ronde nog niet aan bod kwam. Als de gewenste collega al heeft gesproken en er nog anderen wachten, krijgt een andere collega de beurt. Een vervolgvraag binnen dezelfde bijdrage blijft bij dezelfde expert. Na iedere bijdrage bedankt PeterAI de collega met een willekeurige regel uit diens profiel. Bij een ontbrekend bedanklijstje gebruikt PeterAI een standaardbedankje. Met **Nieuw gesprek** begint ook de beurtverdeling opnieuw.
+Klik op een portret om die collega direct het woord te geven. Een getypte vraag gaat naar Claude. Claude is een gesimuleerde gesprekspartner die reacties kiest uit `templates/claude.md`. Via **Vraag een willekeurige collega** blijft de beurtverdeling per ronde gelden. PeterAI bedankt de collega en vraagt regelmatig ook Claude om een reactie.
 
 Voor een lokale test met gewijzigde profielbestanden kun je de index vernieuwen met `python3 scripts/index_profiles.py`.
 
@@ -48,6 +48,27 @@ Verwijder bij een update de oude voorbeeldprofielen Nora, Samira en David uit de
 
 In **Instellingen** zie je hoeveel profielen zijn geladen, eventuele leesproblemen en welk model per collega is gebruikt. De applicatie combineert de gepubliceerde profielindex met de openbare bestandslijst van de repository bij uitwerking op GitHub Pages. Een nieuw profiel moet ook aanwezig zijn op de gepubliceerde site. Verander bij het hergebruiken van deze app in een andere repository de metadata `github-repository` in `index.html`. Een basisprofiel heeft alleen een uniek `id` en `name` nodig. Zonder uitgewerkte vragen gebruikt het een algemene bijdrage.
 
-De browser kiest voor **man** of **vrouw** een herkenbare Nederlandse stem als die beschikbaar is. Je kunt zelf een stem selecteren in **Instellingen** of een exacte stemnaam opgeven in het profiel met `stem:`. Als er geen passende stem beschikbaar is, verschijnt de spreektekst zonder geluid. Beschikbare stemmen hangen af van je systeem en browser.
+De browser kiest voor **man** of **vrouw** een herkenbare Nederlandse stem als die beschikbaar is. Je kunt zelf een stem selecteren in **Instellingen** of een exacte stemnaam opgeven in het profiel met `stem:`. Als er geen passende stem beschikbaar is, probeert de app de Nederlandse standaardstem. Beschikbare stemmen hangen af van je systeem en browser.
 
 Plaats `vendor` naast `index.html`. Daar staat de versie van model viewer die deze toepassing gebruikt. Voor Allard probeert de applicatie eerst `models/allard.glb`, ook als de oude hoofdlettervariant nog in het profiel staat.
+
+## 3D portretten in het gesprek
+
+Allard en Caitlin worden standaard van dichtbij gekaderd. Babette wordt standaard vanuit de andere zijde bekeken. Voor andere modellen kun je in een profiel `modelkader: hoofd` of `modelkader: portret` kiezen. Met `modelhoek: 180` draai je de kijkrichting om en met `modelhoek: 0` zet je die terug.
+
+Tijdens een spreekbeurt beweegt het cameraperspectief subtiel. De app speelt een bestaande animatie af of voegt voor Allard en Caitlin een korte mondanimatie toe aan de geladen versie van het GLB bestand als het model mondvormen bevat. Voor andere modellen met geschikte mondvormen kun je dit inschakelen met `modelmond: ja`. De oorspronkelijke modellen worden niet overschreven. De mondanimatie loopt tijdens de spreekbeurt en volgt geen individuele klanken.
+
+## Geluid
+
+Zet **Geluid aan** op de iPhone. Als automatisch afspelen wordt geblokkeerd, tik na de spreekbeurt op **Speel af** onder het bericht. De app probeert eerst een gekoppelde opname en schakelt bij een fout over op de Nederlandse browserstem.
+
+Zet opnamen in `Audio`. Koppel bestanden exact op naam in de sectie **Audio** van het profiel. Voorbeeld:
+
+```markdown
+## Audio
+Opening: Caitlin_opening.mp3
+Antwoord: Caitlin_antwoord.mp3
+Collegavraag 1: Caitlin_vraag_1.mp3
+```
+
+De drie meegeleverde opnamen zijn synthetische Nederlandse voorbeeldstemmen bij de teksten uit het voorbeeldprofiel van Caitlin. Werk opname en tekst samen bij als je de spreektekst verandert.

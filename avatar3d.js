@@ -83,11 +83,11 @@ const avatar3D = (() => {
     return pieces;
   }
 
-  function mount(portrait, appearance, style) {
-    const canvas = document.createElement("canvas");
-    canvas.className = "avatar3d";
-    canvas.setAttribute("aria-hidden", "true");
-    const gl = canvas.getContext("webgl", {alpha:true, antialias:true});
+  let shared;
+  function renderer() {
+    if (shared) return shared;
+    const surface = document.createElement("canvas");
+    const gl = surface.getContext("webgl", {alpha:true, antialias:true});
     if (!gl) return null;
     const program = gl.createProgram();
 
@@ -114,6 +114,18 @@ const avatar3D = (() => {
       .map(name => [name, gl.getUniformLocation(program, name)]));
     gl.enable(gl.DEPTH_TEST);
 
+    shared = {surface, gl, uniforms};
+    surface.addEventListener("webglcontextrestored", () => { shared = undefined; });
+    return shared;
+  }
+
+  function mount(portrait, appearance, style) {
+    if (!renderer()) return null;
+    const canvas = document.createElement("canvas");
+    canvas.className = "avatar3d";
+    canvas.setAttribute("aria-hidden", "true");
+    const image = canvas.getContext("2d");
+    if (!image) return null;
     const model = parts(appearance);
     let frame = 0;
     let last = -Infinity;
@@ -121,16 +133,24 @@ const avatar3D = (() => {
 
     function draw(time) {
       frame = requestAnimationFrame(draw);
+      const {surface, gl, uniforms} = renderer() || {};
+      canvas.hidden = !gl || gl.isContextLost();
+      if (canvas.hidden) return;
       const tile = portrait.parentElement;
       const talking = tile.classList.contains("speaking") && !portrait.querySelector("video");
       const motion = !reduceMotion.matches;
       const width = Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2));
       const height = Math.round(canvas.clientHeight * Math.min(devicePixelRatio, 2));
-      if (!width || !height || time - last < (talking ? 33 : 83)) return;
+      if (!width || !height || time - last < (talking ? 33 : 125)) return;
       last = time;
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
+
+      }
+      if (surface.width !== width || surface.height !== height) {
+        surface.width = width;
+        surface.height = height;
         gl.viewport(0, 0, width, height);
       }
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -147,17 +167,13 @@ const avatar3D = (() => {
         gl.uniform3fv(uniforms.color, color);
         gl.drawArrays(gl.TRIANGLES, 0, sphere.length / 3);
       });
+      image.clearRect(0, 0, width, height);
+      image.drawImage(surface, 0, 0);
     }
-    canvas.addEventListener("webglcontextlost", () => {
-      cancelAnimationFrame(frame);
-      canvas.hidden = true;
-    });
     frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
-      gl.deleteBuffer(mesh);
-      gl.deleteProgram(program);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.remove();
     };
   }
 

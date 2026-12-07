@@ -2,6 +2,7 @@
 id: babette
 name: Babette
 role: Collega
+expertise: Digitale geletterdheid
 keywords: babette, geletterdheid, bronnen, broncontrole
 geslacht: vrouw
 haarkleur: #a97948
@@ -11,27 +12,27 @@ bril: ja
 volgorde: 4
 ---
 ## Opening
-Peter, dank voor de ruimte om samen vragen over AI te onderzoeken en inzichten met collega’s te delen.
+Hé Peter, ik blijf een beetje hangen op die bronnen.
 
 ## Antwoord
-Laat deelnemers één genoemde bron opsporen en nagaan of de bron de bewering daadwerkelijk ondersteunt.
+Pak één bron die AI noemt. Zoek hem op en kijk samen of daar echt staat wat AI beweert.
 
 ## Verdieping
 Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
 
 ## Vraag
-Welke situatie uit jouw praktijk wil je hiervoor gebruiken?
+Heb je een voorbeeld uit je eigen lessen?
 
 ## Collegavragen
 1. Hoe oefenen we het controleren van bronnen die een AI toepassing noemt?
 
 ## Adviezen PeterAI
-1. Laat deelnemers één genoemde bron opsporen en nagaan of de bron de bewering daadwerkelijk ondersteunt.
+1. Pak één bron die AI noemt. Zoek hem op en kijk samen of daar echt staat wat AI beweert.
 
 ## Bedankjes
-1. Dank je wel, Babette. Met deze vraag kunnen collega’s aan de slag.
-2. Dank voor je bijdrage, Babette. Je brengt een concreet praktijkvoorbeeld in beeld.
+1. Thanks, Babette. Daar kunnen we wat mee.
+2. Goed punt, Babette. Dank je!
 
 ## Materiaal
 ### Digitale geletterdheid
-Laat deelnemers één genoemde bron opsporen en nagaan of de bron de bewering daadwerkelijk ondersteunt.
+Pak één bron die AI noemt. Zoek hem op en kijk samen of daar echt staat wat AI beweert.

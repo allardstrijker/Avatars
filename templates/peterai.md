@@ -2,6 +2,7 @@
 id: peterai
 name: PeterAI
 role: Expert
+expertise: AI ontwikkelingen
 geslacht: man
 haarkleur: #7c7976
 huidskleur: #d6aa89
@@ -27,4 +28,4 @@ Welke AI toepassing of verandering wil je als eerste onderzoeken?
 
 ### AI in onderwijsontwerp
 Gebruik het cursusdoel om te bepalen welk denkwerk de deelnemer zelf moet laten zien. Stem het toetsbewijs en de oefening daarop af.
-![Cursusdoel leidt naar toetsbewijs en oefening](./alignment.png)
+![Cursusdoel leidt naar toetsbewijs en oefening](./images/alignment.png)

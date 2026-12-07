@@ -2,6 +2,7 @@
 id: anna
 name: Anna
 role: Collega
+expertise: Kennisdeling rond AI
 keywords: anna, kennisdeling, professionalisering, voorbeelden
 geslacht: vrouw
 haarkleur: #46332a
@@ -11,27 +12,27 @@ bril: ja
 volgorde: 9
 ---
 ## Opening
-Peter, dank voor de ruimte om samen vragen over AI te onderzoeken en inzichten met collega’s te delen.
+Peter, dit zouden we toch ergens moeten bewaren?
 
 ## Antwoord
-Beschrijf de praktijkvraag, de werkwijze, het resultaat en wat je een volgende keer zou veranderen.
+Schrijf kort op wat je probeerde, wat eruit kwam en wat je de volgende keer anders zou doen. Meer hoeft het niet te zijn.
 
 ## Verdieping
 Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
 
 ## Vraag
-Welke situatie uit jouw praktijk wil je hiervoor gebruiken?
+Heb je een voorbeeld uit je eigen lessen?
 
 ## Collegavragen
 1. Hoe houden we voorbeelden van AI gebruik bruikbaar voor collega’s?
 
 ## Adviezen PeterAI
-1. Beschrijf de praktijkvraag, de werkwijze, het resultaat en wat je een volgende keer zou veranderen.
+1. Schrijf kort op wat je probeerde, wat eruit kwam en wat je de volgende keer anders zou doen. Meer hoeft het niet te zijn.
 
 ## Bedankjes
-1. Dank je wel, Anna. Met deze vraag kunnen collega’s aan de slag.
-2. Dank voor je bijdrage, Anna. Je brengt een concreet praktijkvoorbeeld in beeld.
+1. Thanks, Anna. Daar kunnen we wat mee.
+2. Goed punt, Anna. Dank je!
 
 ## Materiaal
 ### Kennisdeling rond AI
-Beschrijf de praktijkvraag, de werkwijze, het resultaat en wat je een volgende keer zou veranderen.
+Schrijf kort op wat je probeerde, wat eruit kwam en wat je de volgende keer anders zou doen. Meer hoeft het niet te zijn.

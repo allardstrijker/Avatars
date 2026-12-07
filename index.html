@@ -4,20 +4,22 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="github-repository" content="allardstrijker/Avatars">
 <title>TLC Thema Team AI- Collegiale consultatie</title>
-<link rel="stylesheet" href="style.css?v=herstel1">
-<script src="avatar3d.js?v=herstel1" defer></script>
-<script src="model-avatar.js?v=herstel1" defer></script>
-<script src="app.js?v=herstel1" defer></script>
+<link rel="stylesheet" href="style.css?v=gesprek1">
+<script src="avatar3d.js?v=gesprek1" defer></script>
+<script src="glb-speech.js?v=gesprek1" defer></script>
+<script src="model-avatar.js?v=gesprek1" defer></script>
+<script src="app.js?v=gesprek1" defer></script>
 </head>
 <body>
-<header><h1 class="brand" id="roomTitle">TLC Thema Team AI- Collegiale consultatie</h1><div class="tools"><button id="layout" aria-pressed="false">Presentatieweergave</button><button id="speech" aria-pressed="false">Spraak aan</button><button id="settings">Instellingen</button></div></header>
+<audio id="recordingPlayer" preload="auto" src="Audio/stilte.mp3" aria-hidden="true"></audio>
+<header><h1 class="brand" id="roomTitle">TLC Thema Team AI- Collegiale consultatie</h1><div class="tools"><button id="layout" aria-pressed="false">Presentatieweergave</button><button id="speech" aria-pressed="false">Geluid aan</button><button id="settings">Instellingen</button></div></header>
 <main>
 <section class="room" aria-labelledby="roomTitle">
-<div class="intro"><p>Leg je vraag voor aan PeterAI. Hij kan een collega uitnodigen om mee te denken.</p></div>
+<div class="intro"><p>Klik op een collega om die meteen het woord te geven. Typ je een vraag, dan reageert Claude.</p></div>
 <div class="stage" id="stage"></div>
 <section class="board"><div class="boardHeader"><h2>Presentatiescherm</h2><button id="clear" hidden>Sluiten</button></div><div id="material">Hier verschijnen toelichtingen en afbeeldingen van de experts.</div></section>
 </section>
-<aside aria-labelledby="chatTitle"><div class="chatHeader"><h2 id="chatTitle">Gesprek</h2><button id="reset">Nieuw gesprek</button></div>
+<aside aria-labelledby="chatTitle"><div class="chatHeader"><div><h2 id="chatTitle">Gesprek</h2><p id="soundStatus" role="status"></p></div><button id="reset">Nieuw gesprek</button></div>
 <div id="messages" role="log" aria-label="Gespreksberichten"></div>
 <div class="prompts"><div id="suggestions" class="suggestions"><button id="randomColleague" type="button" disabled>Vraag een willekeurige collega</button></div><details id="consultations"><summary>Vragen van collega’s aan PeterAI</summary><div id="colleagueQuestions" class="suggestions"></div></details></div>
 <form id="ask"><label for="question">Jouw vraag</label><div class="compose"><input id="question" type="text" autocomplete="off" required maxlength="600" placeholder="Typ je vraag"><button class="primary">Verstuur</button></div></form></aside>
@@ -26,5 +28,5 @@
 <p>Importeer Markdown met de velden id, name, role en keywords, gevolgd door de koppen Antwoord, Verdieping en Vraag. Gebruik Opening voor het eerbetoon, Collegavragen voor een lijst met vragen, Adviezen PeterAI voor antwoorden in dezelfde volgorde en Bedankjes voor een lijst met mogelijke reacties. Download een voorbeeld om de indeling te zien.</p>
 <label>Gesprekssjablonen <input id="import" type="file" accept=".md,text/markdown" multiple></label>
 <a href="templates/allard.md" download>Voorbeeld downloaden</a>
-<p id="profileStatus" role="status"></p><h3>Stemmen</h3><p>Kies per collega een Nederlandse stem. Automatisch gebruikt een herkenbare stem voor het opgegeven geslacht. Als die ontbreekt, blijft de tekst zichtbaar.</p><div id="voiceControls"></div><h3>Modellen en video</h3><p>Kies optioneel per expert een lokale video. De video wordt gedempt afgespeeld zolang de expert actief spreekt.</p><div id="mediaControls"></div><p id="status" role="status"></p></dialog>
+<p id="profileStatus" role="status"></p><h3>Stemmen</h3><p>Kies per collega een Nederlandse stem. Automatisch gebruikt een herkenbare stem voor het opgegeven geslacht. Als die ontbreekt, probeert de app de Nederlandse standaardstem.</p><div id="voiceControls"></div><h3>Modellen en video</h3><p>Kies optioneel per expert een lokale video. De video wordt gedempt afgespeeld zolang de expert actief spreekt.</p><div id="mediaControls"></div><p id="status" role="status"></p></dialog>
 </body></html>

@@ -2,6 +2,7 @@
 id: allard
 name: Allard
 role: Collega
+expertise: AI en toetsing
 keywords: allard, toetsing, toets, beoordelen, criteria
 geslacht: man
 haarkleur: #51463e
@@ -11,27 +12,27 @@ bril: ja
 volgorde: 2
 ---
 ## Opening
-Peter, dank voor de ruimte om samen vragen over AI te onderzoeken en inzichten met collega’s te delen.
+Hé Peter, hier loop ik in toetsen ook tegenaan.
 
 ## Antwoord
-Laat deelnemers één keuze uit hun werk toelichten en controleer die uitleg aan de hand van een vooraf vastgesteld criterium.
+Laat iemand één keuze uit het eigen werk uitleggen. Dan hoor je snel of diegene echt snapt wat er staat.
 
 ## Verdieping
 Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
 
 ## Vraag
-Welke situatie uit jouw praktijk wil je hiervoor gebruiken?
+Heb je een voorbeeld uit je eigen lessen?
 
 ## Collegavragen
 1. Hoe maak ik de eigen prestatie zichtbaar als deelnemers AI gebruiken?
 
 ## Adviezen PeterAI
-1. Laat deelnemers één keuze uit hun werk toelichten en controleer die uitleg aan de hand van een vooraf vastgesteld criterium.
+1. Laat iemand één keuze uit het eigen werk uitleggen. Dan hoor je snel of diegene echt snapt wat er staat.
 
 ## Bedankjes
-1. Dank je wel, Allard. Met deze vraag kunnen collega’s aan de slag.
-2. Dank voor je bijdrage, Allard. Je brengt een concreet praktijkvoorbeeld in beeld.
+1. Thanks, Allard. Daar kunnen we wat mee.
+2. Goed punt, Allard. Dank je!
 
 ## Materiaal
 ### AI en toetsing
-Laat deelnemers één keuze uit hun werk toelichten en controleer die uitleg aan de hand van een vooraf vastgesteld criterium.
+Laat iemand één keuze uit het eigen werk uitleggen. Dan hoor je snel of diegene echt snapt wat er staat.

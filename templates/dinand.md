@@ -2,6 +2,7 @@
 id: dinand
 name: Dinand
 role: Collega
+expertise: AI experimenten
 keywords: dinand, experiment, pilot, evaluatie
 geslacht: man
 haarkleur: #332923
@@ -11,27 +12,27 @@ bril: nee
 volgorde: 6
 ---
 ## Opening
-Peter, dank voor de ruimte om samen vragen over AI te onderzoeken en inzichten met collega’s te delen.
+Peter, zullen we het eens klein houden?
 
 ## Antwoord
-Formuleer één vraag, leg de werkwijze vast en bewaar een voorbeeld van de invoer en uitvoer.
+Kies één ding dat je wilt uitproberen. Bewaar je vraag en het antwoord, dan kan iemand anders het morgen ook testen.
 
 ## Verdieping
 Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
 
 ## Vraag
-Welke situatie uit jouw praktijk wil je hiervoor gebruiken?
+Heb je een voorbeeld uit je eigen lessen?
 
 ## Collegavragen
 1. Hoe zetten we een klein AI experiment op dat we kunnen herhalen?
 
 ## Adviezen PeterAI
-1. Formuleer één vraag, leg de werkwijze vast en bewaar een voorbeeld van de invoer en uitvoer.
+1. Kies één ding dat je wilt uitproberen. Bewaar je vraag en het antwoord, dan kan iemand anders het morgen ook testen.
 
 ## Bedankjes
-1. Dank je wel, Dinand. Met deze vraag kunnen collega’s aan de slag.
-2. Dank voor je bijdrage, Dinand. Je brengt een concreet praktijkvoorbeeld in beeld.
+1. Thanks, Dinand. Daar kunnen we wat mee.
+2. Goed punt, Dinand. Dank je!
 
 ## Materiaal
 ### AI experimenten
-Formuleer één vraag, leg de werkwijze vast en bewaar een voorbeeld van de invoer en uitvoer.
+Kies één ding dat je wilt uitproberen. Bewaar je vraag en het antwoord, dan kan iemand anders het morgen ook testen.
