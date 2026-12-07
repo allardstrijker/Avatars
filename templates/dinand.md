@@ -12,27 +12,29 @@ bril: nee
 volgorde: 6
 ---
 ## Opening
-Peter, zullen we het eens klein houden?
+Peter, kunnen we dit buiten eens proberen?
 
 ## Antwoord
-Kies één ding dat je wilt uitproberen. Bewaar je vraag en het antwoord, dan kan iemand anders het morgen ook testen.
+Voorspel wat je onderweg tegenkomt en noteer buiten wat je echt ziet. Bespreek het verschil bij terugkomst.
 
 ## Verdieping
-Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
+Neem dezelfde foto en vergelijk de uitkomst met een betrouwbare gids.
 
 ## Vraag
-Heb je een voorbeeld uit je eigen lessen?
+Wat zou jij testen?
 
 ## Collegavragen
-1. Hoe zetten we een klein AI experiment op dat we kunnen herhalen?
+1. Kan AI vogels tellen?
+2. Hoe test je een natuurapp?
 
 ## Adviezen PeterAI
-1. Kies één ding dat je wilt uitproberen. Bewaar je vraag en het antwoord, dan kan iemand anders het morgen ook testen.
+1. Een model kan suggesties doen. Vergelijk die telling met wat je zelf op dezelfde plek waarneemt.
+2. Neem dezelfde foto en vergelijk de uitkomst met een betrouwbare gids.
 
 ## Bedankjes
-1. Thanks, Dinand. Daar kunnen we wat mee.
+1. Dank je, Dinand. Dat nemen we mee.
 2. Goed punt, Dinand. Dank je!
 
 ## Materiaal
 ### AI experimenten
-Kies één ding dat je wilt uitproberen. Bewaar je vraag en het antwoord, dan kan iemand anders het morgen ook testen.
+Voorspel wat je onderweg tegenkomt en noteer buiten wat je echt ziet. Bespreek het verschil bij terugkomst.

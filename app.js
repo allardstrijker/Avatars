@@ -414,6 +414,19 @@ function colleaguesInTurn() {
   return colleagues;
 }
 
+function returnToChair() {
+  exchangeInProgress = false;
+  setActive(hostId);
+}
+
+function chairAfterClaude() {
+  talk(experts.get(hostId), pick([
+    "Dank je, Claude. Ik pak het weer op. Wie wil hierop reageren?",
+    "Helder, Claude. Terug naar de tafel. Wie wil wat toevoegen?",
+    "Goed, ik neem het weer over. Wie heeft er nog een vraag?"
+  ]), returnToChair);
+}
+
 function claudeReply(done) {
   const claude = experts.get(claudeId);
   if (!claude) {
@@ -429,9 +442,8 @@ function finishContribution(expert, answer = "") {
   const thanks = pick(listItems(expert.sections.Bedankjes)) || `Thanks, ${expert.name}.`;
   const refer = experts.has(claudeId) && Math.random() < .6;
   const request = refer ? pick(["Ik vraag het ook even aan Claude.", "Claude, hoe zie jij dat?", "Even bij Claude checken."]) : "";
-  const done = () => { exchangeInProgress = false; };
   talk(host, [answer, thanks, request].filter(Boolean).join(" "),
-    refer ? () => claudeReply(done) : done);
+    refer ? () => claudeReply(chairAfterClaude) : returnToChair);
 }
 
 function consult(preferred) {
@@ -464,7 +476,7 @@ function giveTurn(expert) {
   if (expert.id === claudeId) {
     turn++;
     exchangeInProgress = false;
-    claudeReply();
+    claudeReply(chairAfterClaude);
     return;
   }
   if (expert.id === hostId) {
@@ -502,7 +514,7 @@ function ask(question) {
   turn++;
   exchangeInProgress = false;
   addMessage("Jij", question, true);
-  if (experts.has(claudeId)) claudeReply();
+  if (experts.has(claudeId)) claudeReply(chairAfterClaude);
   else talk(experts.get(hostId), "Claude is er nog niet bij. Kijk even of zijn profiel is geladen.");
 }
 
@@ -521,7 +533,7 @@ function reset() {
   byId("messages").replaceChildren();
   byId("question").value = "";
   showMaterial(experts.get(hostId));
-  addMessage(experts.get(hostId).name, "Hoi! Klik op een collega of typ iets voor Claude.");
+  addMessage(experts.get(hostId).name, "Hoi allemaal. Ik zit vandaag voor. Waar zullen we mee beginnen?");
 }
 
 byId("layout").onclick = event => {
@@ -555,7 +567,7 @@ byId("speech").onclick = event => {
     if ("speechSynthesis" in window) speechSynthesis.resume();
   } else {
     stopTalking();
-    exchangeInProgress = false;
+    returnToChair();
     status.textContent = "";
   }
 };
@@ -617,7 +629,7 @@ async function profileFiles() {
 }
 
 async function initialize() {
-  for (const prompt of ["Welke AI ontwikkelingen zijn relevant?", "Welke toetsvorm past hierbij?", "Hoe kan ik AI inzetten?", "Hoe ontwerp ik leeractiviteiten?"]) {
+  for (const prompt of ["Welke AI tool neem je mee op reis?", "Waar wandel jij graag?", "Welke vogel hoor je nu?", "Wat valt je buiten op?"]) {
     const button = create("button", prompt);
     button.onclick = () => ask(prompt);
     byId("suggestions").append(button);

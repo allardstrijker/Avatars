@@ -12,27 +12,29 @@ bril: ja
 volgorde: 2
 ---
 ## Opening
-Hé Peter, hier loop ik in toetsen ook tegenaan.
+Hé Peter, ik neem mijn vragen liever mee naar buiten.
 
 ## Antwoord
-Laat iemand één keuze uit het eigen werk uitleggen. Dan hoor je snel of diegene echt snapt wat er staat.
+Probeer het zonder scherm. Bedenk tijdens de wandeling één vraag en vergelijk thuis je eigen antwoord met dat van AI.
 
 ## Verdieping
-Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
+Zeker. Controleer de route wel op een actuele wandelkaart.
 
 ## Vraag
-Heb je een voorbeeld uit je eigen lessen?
+Wat leer je onderweg?
 
 ## Collegavragen
-1. Hoe maak ik de eigen prestatie zichtbaar als deelnemers AI gebruiken?
+1. Kun je leren tijdens een wandeling?
+2. Kan AI een wandelroute maken?
 
 ## Adviezen PeterAI
-1. Laat iemand één keuze uit het eigen werk uitleggen. Dan hoor je snel of diegene echt snapt wat er staat.
+1. Jazeker. Kies één ding om op te letten en vertel na afloop wat je opviel.
+2. Zeker. Controleer de route wel op een actuele wandelkaart.
 
 ## Bedankjes
-1. Thanks, Allard. Daar kunnen we wat mee.
+1. Dank je, Allard. Dat nemen we mee.
 2. Goed punt, Allard. Dank je!
 
 ## Materiaal
 ### AI en toetsing
-Laat iemand één keuze uit het eigen werk uitleggen. Dan hoor je snel of diegene echt snapt wat er staat.
+Probeer het zonder scherm. Bedenk tijdens de wandeling één vraag en vergelijk thuis je eigen antwoord met dat van AI.

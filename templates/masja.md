@@ -12,27 +12,29 @@ bril: nee
 volgorde: 8
 ---
 ## Opening
-Peter, ik heb nog iets over feedback.
+Hé Peter, wat viel jou op buiten?
 
 ## Antwoord
-Laat iemand één tip van AI gebruiken en één laten liggen. Vraag dan waarom. Daar begint het gesprek.
+Vraag eens wat iemand hoorde voordat je zelf vertelt wat je zag. Dat levert een ander gesprek op.
 
 ## Verdieping
-Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
+Ja, over beeld en compositie. Kijk zelf of de tip past bij wat je wilde laten zien.
 
 ## Vraag
-Heb je een voorbeeld uit je eigen lessen?
+Wat hoorde je als eerste?
 
 ## Collegavragen
-1. Hoe gebruiken deelnemers AI feedback zonder ieder voorstel over te nemen?
+1. Wat maakt een wandeling leuk?
+2. Kan AI feedback geven op een natuurfoto?
 
 ## Adviezen PeterAI
-1. Laat iemand één tip van AI gebruiken en één laten liggen. Vraag dan waarom. Daar begint het gesprek.
+1. Voor mij is dat ruimte om stil te staan als je iets moois tegenkomt.
+2. Ja, over beeld en compositie. Kijk zelf of de tip past bij wat je wilde laten zien.
 
 ## Bedankjes
-1. Thanks, Masja. Daar kunnen we wat mee.
+1. Dank je, Masja. Dat nemen we mee.
 2. Goed punt, Masja. Dank je!
 
 ## Materiaal
 ### AI en feedback
-Laat iemand één tip van AI gebruiken en één laten liggen. Vraag dan waarom. Daar begint het gesprek.
+Vraag eens wat iemand hoorde voordat je zelf vertelt wat je zag. Dat levert een ander gesprek op.

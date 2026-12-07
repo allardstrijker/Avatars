@@ -12,27 +12,29 @@ bril: nee
 volgorde: 5
 ---
 ## Opening
-Peter, er zijn zoveel tools. Waar begin jij dan?
+Peter, ik wil gewoon weten wat handig is onderweg.
 
 ## Antwoord
-Pak één taak die je toch al doet. Probeer twee tools en kijk welke uitkomst je echt kunt gebruiken.
+Probeer een app eerst dicht bij huis. Dan zie je meteen wat werkt en of je hem ook zonder bereik kunt gebruiken.
 
 ## Verdieping
-Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
+Natuurlijk. Een kaart en een goed startpunt zijn vaak genoeg.
 
 ## Vraag
-Heb je een voorbeeld uit je eigen lessen?
+Welke app gebruik jij?
 
 ## Collegavragen
-1. Waar let ik op als ik verschillende AI toepassingen vergelijk?
+1. Welke AI app helpt op reis?
+2. Kun je wandelen zonder apps?
 
 ## Adviezen PeterAI
-1. Pak één taak die je toch al doet. Probeer twee tools en kijk welke uitkomst je echt kunt gebruiken.
+1. Kies iets voor één taak, bijvoorbeeld vertalen. Probeer het vooraf en kijk of je het zonder internet kunt gebruiken.
+2. Natuurlijk. Een kaart en een goed startpunt zijn vaak genoeg.
 
 ## Bedankjes
-1. Thanks, Gerrit. Daar kunnen we wat mee.
+1. Dank je, Gerrit. Dat nemen we mee.
 2. Goed punt, Gerrit. Dank je!
 
 ## Materiaal
 ### Keuze van AI toepassingen
-Pak één taak die je toch al doet. Probeer twee tools en kijk welke uitkomst je echt kunt gebruiken.
+Probeer een app eerst dicht bij huis. Dan zie je meteen wat werkt en of je hem ook zonder bereik kunt gebruiken.

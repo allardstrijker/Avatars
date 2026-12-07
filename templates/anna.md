@@ -12,27 +12,29 @@ bril: ja
 volgorde: 9
 ---
 ## Opening
-Peter, dit zouden we toch ergens moeten bewaren?
+Peter, ik heb nog een tip van mijn laatste wandeling.
 
 ## Antwoord
-Schrijf kort op wat je probeerde, wat eruit kwam en wat je de volgende keer anders zou doen. Meer hoeft het niet te zijn.
+Schrijf na afloop één plek en één bijzonder moment op. Zo kan iemand anders de wandeling ook vinden.
 
 ## Verdieping
-Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
+Ja. Lees de samenvatting even terug en controleer de plaatsnamen.
 
 ## Vraag
-Heb je een voorbeeld uit je eigen lessen?
+Welke plek zou jij delen?
 
 ## Collegavragen
-1. Hoe houden we voorbeelden van AI gebruik bruikbaar voor collega’s?
+1. Hoe bewaar je vakantietips?
+2. Kan AI wandelnotities ordenen?
 
 ## Adviezen PeterAI
-1. Schrijf kort op wat je probeerde, wat eruit kwam en wat je de volgende keer anders zou doen. Meer hoeft het niet te zijn.
+1. Noteer de plek, wat je er deed en voor wie de tip handig is.
+2. Ja. Lees de samenvatting even terug en controleer de plaatsnamen.
 
 ## Bedankjes
-1. Thanks, Anna. Daar kunnen we wat mee.
+1. Dank je, Anna. Dat nemen we mee.
 2. Goed punt, Anna. Dank je!
 
 ## Materiaal
 ### Kennisdeling rond AI
-Schrijf kort op wat je probeerde, wat eruit kwam en wat je de volgende keer anders zou doen. Meer hoeft het niet te zijn.
+Schrijf na afloop één plek en één bijzonder moment op. Zo kan iemand anders de wandeling ook vinden.

@@ -56,7 +56,7 @@ Plaats `vendor` naast `index.html`. Daar staat de versie van model viewer die de
 
 Allard en Caitlin worden standaard van dichtbij gekaderd. Babette wordt standaard vanuit de andere zijde bekeken. Voor andere modellen kun je in een profiel `modelkader: hoofd` of `modelkader: portret` kiezen. Met `modelhoek: 180` draai je de kijkrichting om en met `modelhoek: 0` zet je die terug.
 
-Tijdens een spreekbeurt beweegt het cameraperspectief subtiel. De app speelt een bestaande animatie af of voegt voor Allard en Caitlin een korte mondanimatie toe aan de geladen versie van het GLB bestand als het model mondvormen bevat. Voor andere modellen met geschikte mondvormen kun je dit inschakelen met `modelmond: ja`. De oorspronkelijke modellen worden niet overschreven. De mondanimatie loopt tijdens de spreekbeurt en volgt geen individuele klanken.
+AvatarAI gebruikt Gerrit als referentie voor nieuwe modellen. Kies een ingebed GLB bestand met het gezicht naar voren, mondvormen zoals `jawOpen` en oogvormen zoals `eyeBlinkLeft` en `eyeBlinkRight`. Gebruik `modelkader: hoofd` voor een model met een heel lichaam. De camera beweegt subtiel tijdens luisteren en spreken. Ondersteunde modellen knipperen in rust en krijgen mondbeweging tijdens de spreekbeurt. Eigen animaties in het bronmodel blijven bruikbaar. Met `modelmond: nee` sla je het toevoegen van gezichtsanimaties over. De mondbeweging volgt de spreekbeurt als geheel.
 
 ## Geluid
 
@@ -72,3 +72,5 @@ Collegavraag 1: Caitlin_vraag_1.mp3
 ```
 
 De drie meegeleverde opnamen zijn synthetische Nederlandse voorbeeldstemmen bij de teksten uit het voorbeeldprofiel van Caitlin. Werk opname en tekst samen bij als je de spreektekst verandert.
+
+PeterAI leidt de vergadering. Na een bijdrage of een reactie van Claude krijgt PeterAI weer de actieve beurt. De vier voorgestelde vragen zijn kort en wisselen AI, wandelen, vakantie en natuur af.

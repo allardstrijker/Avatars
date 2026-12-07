@@ -15,6 +15,7 @@ const modelAvatars = (() => {
   const filming = {
     allard: {framing: "hoofd", angle: 0},
     caitlin: {framing: "hoofd", angle: 0},
+    gerrit: {framing: "hoofd", angle: 0},
     babette: {framing: "portret", angle: 180},
     anna: {framing: "portret", angle: 180}
   };
@@ -34,7 +35,7 @@ const modelAvatars = (() => {
     viewer.setAttribute("camera-target", `${center.x}m ${center.y + (top ? .387 * scale : 0)}m ${center.z}m`);
     orbit(viewer, baseline);
     viewer.jumpCameraToGoal();
-    motion.set(viewer, {...baseline, frame: 0});
+    motion.set(viewer, {...baseline, frame: 0, speaking: false});
   }
 
   function orbit(viewer, view, offset = 0, tilt = 0) {
@@ -46,27 +47,47 @@ const modelAvatars = (() => {
     if (!view) return;
     cancelAnimationFrame(view.frame);
     view.frame = 0;
-    orbit(viewer, view);
     viewer.pause();
-    if (viewer.animationName === glbSpeech.name) viewer.currentTime = 0;
+    motion.delete(viewer);
   }
 
   function update(portrait) {
     const viewer = portrait?.querySelector("model-viewer");
     if (!viewer || !viewer.loaded) return;
-    if (!portrait.parentElement.classList.contains("speaking") ||
-        portrait.querySelector("video") || reduceMotion.matches) {
-      stopMotion(viewer);
-      return;
-    }
     const view = motion.get(viewer);
-    if (!view || view.frame) return;
-    if (viewer.availableAnimations?.length) viewer.play();
-    const start = performance.now();
+    if (!view) return;
+    const speaking = portrait.parentElement.classList.contains("speaking") && !portrait.querySelector("video");
+    const enabled = !reduceMotion.matches;
+    const animations = viewer.availableAnimations || [];
+    const desired = speaking
+      ? animations.find(animation => animation === glbSpeech.name) || animations.find(animation => animation !== glbSpeech.idle)
+      : animations.find(animation => animation === glbSpeech.idle);
+    view.speaking = speaking;
+    if (enabled && desired) {
+      if (viewer.animationName !== desired) viewer.animationName = desired;
+      viewer.play();
+    } else {
+      viewer.pause();
+      if ([glbSpeech.name, glbSpeech.idle].includes(viewer.animationName)) viewer.currentTime = 0;
+    }
+
+    if (view.frame) return;
+    const phase = view.angle * Math.PI / 180 + portrait.parentElement.offsetTop / 90;
+    let last = 0;
     function move(now) {
-      const elapsed = now - start;
-      orbit(viewer, view, Math.sin(elapsed / 470) * 5, Math.sin(elapsed / 310) * 2);
       view.frame = requestAnimationFrame(move);
+      if (now - last < 80 || document.hidden) return;
+      last = now;
+      if (reduceMotion.matches) {
+        orbit(viewer, view);
+        viewer.pause();
+        return;
+      }
+      const bounds = viewer.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.top >= innerHeight || portrait.querySelector("video")) return;
+      const yaw = view.speaking ? Math.sin(now / 470) * 5 : Math.sin(now / 1450 + phase) * 3;
+      const tilt = view.speaking ? Math.sin(now / 310) * 2 : Math.sin(now / 1030 + phase) * 1.4;
+      orbit(viewer, view, yaw, tilt);
     }
     view.frame = requestAnimationFrame(move);
   }
@@ -85,14 +106,16 @@ const modelAvatars = (() => {
       await rendererReady;
       if (signal.aborted) return false;
       let source = url.href;
-      if (["allard", "caitlin"].includes(expert.id) || expert.modelmond === "ja") {
+      if (expert.modelmond !== "nee") {
         try {
           const model = await fetch(url, {signal});
           if (model.ok) {
             const bytes = await model.arrayBuffer();
-            const glb = glbSpeech.addClip(bytes) || new Blob([bytes], {type: "model/gltf-binary"});
-            objectURL = URL.createObjectURL(glb);
-            source = objectURL;
+            const glb = glbSpeech.addClip(bytes);
+            if (glb) {
+              objectURL = URL.createObjectURL(glb);
+              source = objectURL;
+            }
           }
         } catch (error) {
           if (!signal.aborted) console.warn("Mondanimatie niet toegevoegd:", error);
@@ -109,9 +132,9 @@ const modelAvatars = (() => {
         function finish(ok) {
           if (ok) {
             framePortrait(viewer, expert);
-            if (viewer.availableAnimations.includes(glbSpeech.name)) viewer.animationName = glbSpeech.name;
             viewer.classList.remove("pending");
             update(portrait);
+            reduceMotion.addEventListener("change", () => update(portrait), {signal});
           } else {
             stopMotion(viewer);
             viewer.remove();

@@ -11,21 +11,34 @@ bril: ja
 volgorde: 1
 keywords: peterai, ai, genai, ontwikkelingen, innovatie, technologie, trends, taalmodellen, toekomst, nalatenschap
 ---
+## Opening
+Hoi allemaal. Ik zit vandaag voor. Waar zullen we mee beginnen?
+
 ## Antwoord
-Als je een AI ontwikkeling volgt, kijk dan naar drie dingen: wat de toepassing concreet kan, waar de uitkomsten tekortschieten en wat dit verandert voor deelnemers en docenten. Kies één taak en vergelijk de uitkomst met een voorbeeld dat vakinhoudelijk is gecontroleerd.
+Laten we het praktisch houden. Wie heeft een vraag over AI, een wandeling of iets wat je op reis hebt ontdekt?
 
 ## Verdieping
-Leg bij een proef vast welke taak je koos, wat AI toevoegde en waar een mens moest ingrijpen. Voeg een concreet voorbeeld en de datum toe. Zo kunnen collega’s de proef herhalen wanneer de toepassing verandert.
+Vertel eens wat je zelf hebt gezien. Daarna bekijken we of AI iets kan toevoegen.
 
 ## Vraag
-Welke AI toepassing of verandering wil je als eerste onderzoeken?
+Wie wil er iets delen?
+
+## Collegavragen
+1. Waar zullen we beginnen?
+2. Wat heb je buiten ontdekt?
+
+## Adviezen PeterAI
+1. Laten we bij één concreet voorbeeld beginnen.
+2. Vertel wat je zag of hoorde. Dan kunnen we daarop doorvragen.
+
+## Bedankjes
+1. Dank, daar kunnen we mee verder.
+2. Goed, ik pak het weer op.
 
 ## Materiaal
-### De kennisbasis van PeterAI
-1. Kies een praktijkvraag uit onderwijs, toetsing of digitale geletterdheid.
-2. Bekijk het advies en bespreek welke afwegingen voor jouw situatie gelden.
-3. Leg nieuwe inzichten vast in het Markdownsjabloon van de betreffende expert.
+### Bespreekpunten
+1. AI in onderwijs en onderweg
+2. Wandelen en vakantie
+3. Vogels en natuur
 
-### AI in onderwijsontwerp
-Gebruik het cursusdoel om te bepalen welk denkwerk de deelnemer zelf moet laten zien. Stem het toetsbewijs en de oefening daarop af.
 ![Cursusdoel leidt naar toetsbewijs en oefening](./images/alignment.png)

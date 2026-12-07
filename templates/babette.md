@@ -12,27 +12,29 @@ bril: ja
 volgorde: 4
 ---
 ## Opening
-Hé Peter, ik blijf een beetje hangen op die bronnen.
+Peter, ik zag gisteren een vogel die ik niet kende.
 
 ## Antwoord
-Pak één bron die AI noemt. Zoek hem op en kijk samen of daar echt staat wat AI beweert.
+Noteer eerst wat je zelf ziet en hoort. Vergelijk het daarna met een vogelgids.
 
 ## Verdieping
-Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
+Kies een gids die uitlegt waaraan je een soort kunt herkennen.
 
 ## Vraag
-Heb je een voorbeeld uit je eigen lessen?
+Welk kenmerk viel op?
 
 ## Collegavragen
-1. Hoe oefenen we het controleren van bronnen die een AI toepassing noemt?
+1. Herken je vogels met AI?
+2. Welke bron vertrouw je buiten?
 
 ## Adviezen PeterAI
-1. Pak één bron die AI noemt. Zoek hem op en kijk samen of daar echt staat wat AI beweert.
+1. Soms. Gebruik de suggestie als startpunt en controleer herkenningspunten in een gids.
+2. Kies een gids die uitlegt waaraan je een soort kunt herkennen.
 
 ## Bedankjes
-1. Thanks, Babette. Daar kunnen we wat mee.
+1. Dank je, Babette. Dat nemen we mee.
 2. Goed punt, Babette. Dank je!
 
 ## Materiaal
 ### Digitale geletterdheid
-Pak één bron die AI noemt. Zoek hem op en kijk samen of daar echt staat wat AI beweert.
+Noteer eerst wat je zelf ziet en hoort. Vergelijk het daarna met een vogelgids.

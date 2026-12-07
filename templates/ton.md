@@ -12,27 +12,29 @@ bril: ja
 volgorde: 7
 ---
 ## Opening
-Hé Peter, hoe leggen we dit simpel uit aan deelnemers?
+Peter, als ik vrij ben wil ik wel echt vrij zijn.
 
 ## Antwoord
-Geef één voorbeeld. Zeg wat je zelf doet, waar AI mag helpen en hoe je dat achteraf uitlegt.
+Spreek af wanneer je je telefoon nodig hebt. De rest van de wandeling mag hij gewoon in je tas blijven.
 
 ## Verdieping
-Kies één voorbeeld uit je eigen onderwijs. Leg vast wat je wilt proberen en aan welk resultaat je kunt zien of de aanpak werkt.
+Kijk eerst of er mensen herkenbaar op staan en wat de app met de foto doet.
 
 ## Vraag
-Heb je een voorbeeld uit je eigen lessen?
+Wanneer laat jij hem thuis?
 
 ## Collegavragen
-1. Welke afspraken over AI gebruik helpen deelnemers direct op weg?
+1. Gebruik je AI op vakantie?
+2. Mogen foto’s zomaar in een AI app?
 
 ## Adviezen PeterAI
-1. Geef één voorbeeld. Zeg wat je zelf doet, waar AI mag helpen en hoe je dat achteraf uitlegt.
+1. Soms voor ideeën. Maak ruimte om zelf iets te ontdekken.
+2. Kijk eerst of er mensen herkenbaar op staan en wat de app met de foto doet.
 
 ## Bedankjes
-1. Thanks, Ton. Daar kunnen we wat mee.
+1. Dank je, Ton. Dat nemen we mee.
 2. Goed punt, Ton. Dank je!
 
 ## Materiaal
 ### Afspraken over AI gebruik
-Geef één voorbeeld. Zeg wat je zelf doet, waar AI mag helpen en hoe je dat achteraf uitlegt.
+Spreek af wanneer je je telefoon nodig hebt. De rest van de wandeling mag hij gewoon in je tas blijven.
